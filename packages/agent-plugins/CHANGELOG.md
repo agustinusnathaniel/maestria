@@ -1,5 +1,17 @@
 # @maestria/agent-plugins
 
+## 0.17.1
+
+### Patch Changes
+
+- [#466](https://github.com/agustinusnathaniel/maestria/pull/466) [`307d727`](https://github.com/agustinusnathaniel/maestria/commit/307d7278810ba35632dbff29eedaec3454683b36) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Delegation briefs no longer carry stop lines such as "design first" or "wait for my OK", which left delegates idle and caused a large share of their questions back. The brief asks for findings and a pick in the report, and the only hold is `Hard stop: <what>, because <reason>`, for an authorization boundary. The reviewer drops its skill-loading paragraph, which duplicated hosts loading skills from their own descriptions.
+
+- [#470](https://github.com/agustinusnathaniel/maestria/pull/470) [`5a5bdb7`](https://github.com/agustinusnathaniel/maestria/commit/5a5bdb7a7cae7679efd0d80c47635c01aefc40da) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The always-on rules and main loop say each completion and evidence check once: completion claims are measured against the outcome and acceptance evidence defined up front, and code, summaries, and delegate, bot, or checker reports are leads to check against commits, open PRs, produced artifacts, and deployed state before they are relayed. The main session's always-on text is about 5% shorter (97 of 2,125 words), with no intended behaviour change.
+
+- [#472](https://github.com/agustinusnathaniel/maestria/pull/472) [`6dc104a`](https://github.com/agustinusnathaniel/maestria/commit/6dc104aec93fff88dc5f2b6b8691d99ee5b7bb55) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Two always-on lines that current models follow anyway are removed: "understand existing systems before changing them" from the universal floors (the `recon` skill covers code not yet read and an unclear affected surface) and "a PR or reviewer approval alone does not establish completion" from the main loop (completion still requires reviewed changes on a pushed branch, an open PR with its acceptance evidence, and passing required checks).
+
+- [#469](https://github.com/agustinusnathaniel/maestria/pull/469) [`fa912c5`](https://github.com/agustinusnathaniel/maestria/commit/fa912c5e69bc9b6754427b02c922d0f797a8c620) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The `handoff` skill's delegation brief says what and why, not how: the goal with its evidence, acceptance criteria, binding constraints, a `Hard stop` line only for an authorization boundary, and only what the delegate cannot find or decide. It leaves out the how that the delegate's own rules or skills cover, naming those skills instead of pasting them, and spells out only what a delegate without them would get wrong. The `create-pull-request` skill opens the Summary with the problem and why it matters, and treats output people read (messages, emails, reports, CLI output) as a rendered surface that needs before and after evidence, labelling a render from a test fixture "example data".
+
 ## 0.17.0
 
 ### Minor Changes
