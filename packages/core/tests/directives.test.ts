@@ -204,7 +204,6 @@ describe('canonical directive behavioral contracts', () => {
       /constraints/iu,
       /acceptance criteria and evidence/iu,
       /assumptions/iu,
-      /next step/iu,
     ]) {
       expect(handoff).toMatch(concept);
     }

@@ -9,7 +9,7 @@ name: create-pull-request
 
 ## Scope
 
-Drafting or revising PR text needs no capture, upload, or publishing tool. A project ban on creating PRs or installing tools stops only that operation: still draft, and report the blocked step.
+A missing tool or a project ban on creating PRs or installing tools stops only that operation: still draft, and report the blocked step.
 
 For multi-slice outcomes, plan PR boundaries early around independently acceptable, verifiable changes; if implementation reveals another such slice, split the diff before PR delivery. Stack only when a later slice depends on an earlier one, and keep a cohesive outcome in one PR. For a multi-PR outcome, state each PR's scope, acceptance evidence, base branch, prerequisites, and review status in its draft, keep each description to its own diff, and check that no open PR already covers the scope.
 
@@ -22,7 +22,7 @@ When the project defines a PR template, follow it, map the information below int
 ```markdown
 ## Summary
 
-[The user-visible outcome or maintainer benefit in a short paragraph or bullets.]
+[The problem and why it matters, readable by someone who missed the discussion, then the user-visible outcome or maintainer benefit.]
 
 ## Changes
 
@@ -55,18 +55,18 @@ A draft-only request is complete when the title and body are usable and every ou
 
 ## Visual evidence
 
-A change to a rendered surface requires evidence. Capture, publication in the PR body, and readback are separate stages; a local path satisfies only the first.
+A change to a rendered surface requires evidence. That includes output people read (messages, emails, reports, CLI output), so a server-side change to such output is never `Not applicable`. Capture, publication in the PR body, and readback are separate stages; a local path satisfies only the first.
 
 - **Capture** the affected screen or interaction and its relevant responsive or state variants (for a shared layout or component, every screen that mounts it, or a stated sample and why) with an available browser or capture tool; a missing desktop display does not rule out headless capture, and a representative terminal transcript can serve for text-only CLI output. Inspect captures when vision is available, otherwise label them visually unverified. Keep artifacts at any workable path, including `/tmp`, and commit evidence files to a branch only when project policy requires it.
 - **Record** each artifact as path, caption, and coverage gaps: what it shows and which variants remain unchecked. Report evidence as captured, unavailable with the checked limitation, or unnecessary with a concrete reason. Source-only documentation edits and mechanical moves that preserve rendering can reuse existing evidence; a refactor label or passing build does not establish unchanged visuals.
-- **Present** evidence by changed screen or behavior, labeling each artifact's state, viewport, or theme. For UI changes default to a before/after table (Area | Before | After | What changed), or a captioned list for a single state. Pair captures with matching viewports and states, name the intended difference, disclose missing baselines instead of fabricating them, and put supplemental captures in a collapsible section when supported.
-- **Publish** in the PR body as an attachment or accessible link with a caption, using authorized tooling whose upload support you checked in its current help. On GitHub, `gh pr create --attach` or `gh pr edit --attach` (recent `gh`) hosts captures on GitHub's CDN. In a PR stack, every PR carries its own evidence. If upload is unavailable, preserve the local artifact, give its path in the handoff, and state the attachment limitation.
+- **Present** evidence by changed screen, message, or behavior as the reader sees it, labeling each artifact's state, viewport, or theme, and any render produced from a test fixture as "example data". Default to a before/after table (Area | Before | After | What changed), or a captioned list for a single state. Pair captures with matching viewports and states, name the intended difference, and disclose missing baselines instead of fabricating them.
+- **Publish** in the PR body as an attachment or accessible link with a caption. On GitHub, `gh pr create --attach` or `gh pr edit --attach` (recent `gh`) hosts captures on GitHub's CDN. In a PR stack, every PR carries its own evidence. If upload is unavailable, preserve the local artifact, give its path in the handoff, and state the attachment limitation.
 
-Required evidence absent from the published body leaves delivery incomplete with the checked limitation; session-log references and comments do not count, and required evidence never silently becomes a follow-up. Optional illustration may be omitted with a reason.
+Required evidence absent from the published body leaves delivery incomplete with the checked limitation; session-log references and comments do not count, and required evidence never silently becomes a follow-up.
 
 ## After a push
 
-Re-read the approval and merge state, since a push can drop an approval, and re-read the title, body, and evidence against the new head: update what changed and remove what is no longer true. Replace captures whose appearance or behavior changed and update their captions and comparisons; keep intentional before baselines clearly labeled and never present a historical before as current. Refresh only affected content, not every commit or unrelated file. Then read back a published PR, or present the updated draft with its outstanding items.
+Re-read the approval and merge state, since a push can drop an approval, and re-read the title, body, and evidence against the new head: update what changed and remove what is no longer true. Replace only captures whose appearance or behavior changed, updating their captions and comparisons; keep intentional before baselines labeled and never present a historical before as current. Then read back a published PR, or present the updated draft with its outstanding items.
 
 ## Ready check
 
