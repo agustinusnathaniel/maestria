@@ -346,6 +346,7 @@ describe('canonical directive behavioral contracts', () => {
 
     expect(rules).toMatch(/acceptance evidence \(including affected docs and release notes/iu);
     expect(mainLoop).toMatch(/reconcile the delivered result with[^.]*acceptance evidence/iu);
+    expect(readSkill('docs-update')).toMatch(/changesets \(where the repository uses them\)/iu);
   });
 
   it('keeps the documentation contract portable without unconditional mandates', () => {
