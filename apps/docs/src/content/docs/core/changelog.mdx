@@ -7,7 +7,7 @@ This changelog tracks meaningful changes to how maestria-powered agents behave -
 
 ## 2026-12-01
 
-- **Briefs say what and why, not how.** A delegation brief gives the goal with its evidence, acceptance criteria, binding constraints, a `Hard stop` line only for an authorization boundary, and only what the delegate cannot find or decide itself. It leaves out suggested design, file lists, test plans, and process steps: the delegate decides those and the checker verifies the result.
+- **Briefs say what and why, not how.** A delegation brief gives the goal with its evidence, acceptance criteria, binding constraints, a `Hard stop` line only for an authorization boundary, and only what the delegate cannot find or decide itself. It leaves out the design, file lists, test plans, and process steps that the delegate's own rules or skills cover, naming those skills instead of pasting them, and spells out only what a delegate without them would get wrong. The checker verifies the result.
 - **PR summaries open with the problem.** The Summary says what was wrong and why it matters, for a reader who missed the discussion, before the outcome.
 - **Evidence for output people read.** Messages, emails, reports, and CLI output count as a rendered surface: the PR shows them before and after as the reader sees them, labels a render from a test fixture "example data", and never marks a server-side change to such output not applicable.
 
