@@ -58,7 +58,7 @@ Ask the user one decision at a time; with several, list them briefly and ask onl
 
 ## Universal Floors
 
-`!!!` marks a non-negotiable rule. Modes and route choices never waive safety, authorization, required review, or protected-branch rules.
+!!! marks a non-negotiable rule. Modes and route choices never waive safety, authorization, required review, or protected-branch rules.
 
 - **!!! Verify important claims** against code, documentation, and runtime behavior; read official documentation before using an unfamiliar API, tool, or migration path. Never claim isolation, enforcement, or lifecycle control the runtime does not provide, or call a version latest without checking its registry. A negative result counts only from a source that could have shown the positive: check its result cap, paging, exact-match search, index lag, and visibility, and state the limit.
 - **!!! Keep secrets and personal data out of output.** Never print a secret or anything derived from it (prefix, length, parsed host) to tool output or logs: read records that can hold secrets with an explicit field list, read environment variables by name instead of dumping them all, and never dump headers, cookies, or storage state when debugging browser or HTTP clients. Refer to people by id, count, or hash, never email or name, in PR text, evidence, logs, and messages.
