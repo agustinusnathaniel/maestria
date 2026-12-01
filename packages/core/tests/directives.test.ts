@@ -25,8 +25,8 @@ const assertOrdered = (document: string, headings: string[]): void => {
 
 describe('canonical directive behavioral contracts', () => {
   it('keeps always-on directives within their word budgets', () => {
-    expect(countWords(readDirective('rules.md'))).toBeLessThanOrEqual(1170);
-    expect(countWords(readDirective('specialists', 'main-loop.md'))).toBeLessThanOrEqual(860);
+    expect(countWords(readDirective('rules.md'))).toBeLessThanOrEqual(1163);
+    expect(countWords(readDirective('specialists', 'main-loop.md'))).toBeLessThanOrEqual(848);
   });
 
   it('preserves safety, authorization, acceptance, branch, and sync floors', () => {
