@@ -17,11 +17,11 @@ When symptoms suggest configuration or runtime differences, check recent depende
 
 ## 3. Read the history
 
-To locate a regression, `git blame` the line and read the commit and its diff, considering source, caller, dependency, configuration, and environment changes. An old line alone does not date the failure; report the uncertainty when history cannot establish the trigger.
+To locate a regression, `git blame` the line and read the commit and its diff. An old line alone does not date the failure; report the uncertainty when history cannot establish the trigger.
 
 ## 4. Measure the blast radius
 
-When the cause is a shared defect or the task is an audit, search for the same pattern and report each site as safe or unsafe with its evidence, how real the risk is (happening, real but unobserved, edge case, known and accepted, needs a check; drop non-issues), and what to do (fix now, fix when touching, ask first, skip, already in progress). Use a table when comparison helps.
+For every fix or audit, search for the same cause elsewhere (copied code, sibling handlers, the same misuse) and report each site as safe or unsafe with evidence, how real the risk is (happening, real but unobserved, edge case, known and accepted, needs a check), and what to do (fix now, fix when touching, ask first, skip, already in progress). The report and PR body state "Similar occurrences: N, fixed in <where>" or "none found, searched <what>".
 
 ## 5. Fix the root cause
 
