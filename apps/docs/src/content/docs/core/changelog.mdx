@@ -5,6 +5,12 @@ description: Changes to agent directives, global rules, and pipeline methodology
 
 This changelog tracks meaningful changes to how maestria-powered agents behave - what they do differently, what they're stricter about, and what you can expect from them.
 
+## 2026-12-02
+
+- **Every fix checks for copies.** After a fix, `diagnose` searches for the same cause elsewhere (copied code, sibling handlers, the same misuse), and the PR body says what it found: `Similar occurrences: N, fixed in <where>` or `none found, searched <what>`.
+- **Briefs that never leave a delegate idle.** A delegation brief sets a fallback for each likely block (no access, a proof that cannot run, inconclusive evidence) and a safe default, and a `Hard stop` names what the delegate does instead of waiting. A brief is ready when a delegate with no context could reach a reviewable result without a reply.
+- **Captures keep secrets out, and "changes requested" blocks.** Screenshots and recordings are taken only while password, token, and other secret fields are empty or masked. Before calling a PR ready, the agent reads review bodies and each reviewer's current state: a "changes requested" review, from a bot or a person, blocks even when every thread is resolved, and a stale bot review is re-requested.
+
 ## 2026-12-01
 
 - **Briefs say what and why, not how.** A delegation brief gives the goal with its evidence, acceptance criteria, binding constraints, a `Hard stop` line only for an authorization boundary, and only what the delegate cannot find or decide itself. It leaves out the design, file lists, test plans, and process steps that the delegate's own rules or skills cover, naming those skills instead of pasting them, and spells out only what a delegate without them would get wrong. The checker verifies the result.
