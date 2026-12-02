@@ -44,6 +44,7 @@ catalog:
   starlight-package-managers: ^0.13.1
   tsx: 4.23.15
   yaml: ^2.9.1
+  sharp: 0.35.4
 overrides:
   # ultracite and vite-plus must share one oxlint copy; their plugin types are nominal.
   oxlint: 1.91.0
