@@ -311,3 +311,59 @@ describe('generated-file guard', () => {
     expect(classifyGeneratedEdit(['src.ts', 'new.ts'], read).verdict).toBe('allow');
   });
 });
+
+describe('hook-policy bypass regressions', () => {
+  it.each(['env -S env', 'env -S printenv', 'env -Senv'])(
+    'asks before an env -S payload that dumps: %s',
+    (command) => {
+      expect(classifyEnvDump(command).verdict).toBe('ask');
+    },
+  );
+
+  it.each(['env -i -S env', 'env -S FOO=bar mycmd'])('allows a safe env -S use: %s', (command) => {
+    expect(classifyEnvDump(command)).toEqual({ reason: '', verdict: 'allow' });
+  });
+
+  it.each([
+    'declare',
+    'typeset',
+    'readonly',
+    'readonly -p',
+    'declare -a',
+    'declare -A',
+    'declare -i',
+    'declare -r',
+    'declare -f',
+    'declare -F',
+    'typeset -a',
+    'readonly -a',
+  ])('asks before a bare variable listing: %s', (command) => {
+    expect(classifyEnvDump(command).verdict).toBe('ask');
+  });
+
+  it.each(['declare FOO=bar', 'readonly FOO=bar', 'readonly -p FOO'])(
+    'allows a named variable use: %s',
+    (command) => {
+      expect(classifyEnvDump(command)).toEqual({ reason: '', verdict: 'allow' });
+    },
+  );
+
+  it.each([
+    'FOO=/tmp/x git --config-env core.hooksPath=FOO commit -m hi',
+    'git --config-env=core.hooksPath=FOO push origin main',
+  ])('blocks a --config-env hooksPath bypass: %s', (command) => {
+    expect(verdict(command)).toBe('block');
+  });
+
+  it('allows a benign --config-env use', () => {
+    expect(verdict('git --config-env user.name=CI_USER commit -m hi')).toBe('allow');
+  });
+
+  it('asks before a doas-wrapped push to a protected branch', () => {
+    expect(verdict('doas git push origin main')).toBe('ask');
+  });
+
+  it('allows doas-wrapped named variable reads', () => {
+    expect(classifyEnvDump('doas printenv HOME')).toEqual({ reason: '', verdict: 'allow' });
+  });
+});

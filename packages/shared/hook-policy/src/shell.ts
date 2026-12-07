@@ -61,7 +61,7 @@ export const splitCommands = (command: string): string[][] => {
   return commands;
 };
 
-const WRAPPERS = new Set(['command', 'env', 'exec', 'nohup', 'sudo', 'time']);
+const WRAPPERS = new Set(['command', 'doas', 'env', 'exec', 'nohup', 'sudo', 'time']);
 export const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/u;
 
 /** Drop leading environment assignments and wrapper commands such as `env` or `sudo`. */

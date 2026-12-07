@@ -85,6 +85,7 @@ var splitCommands = (command) => {
 };
 var WRAPPERS = /* @__PURE__ */ new Set([
 	"command",
+	"doas",
 	"env",
 	"exec",
 	"nohup",
@@ -261,7 +262,13 @@ var parseGit = (words) => {
 	let directory;
 	let hooksPathOverride = false;
 	let index = 1;
-	while (index < words.length && words[index].startsWith("-")) if (GIT_VALUED_OPTIONS.has(words[index])) {
+	while (index < words.length && words[index].startsWith("-")) if (words[index] === "--config-env") {
+		if (HOOKS_PATH_OVERRIDE.test(words[index + 1] ?? "")) hooksPathOverride = true;
+		index += 2;
+	} else if (words[index].startsWith("--config-env=")) {
+		if (HOOKS_PATH_OVERRIDE.test(words[index].slice(13))) hooksPathOverride = true;
+		index += 1;
+	} else if (GIT_VALUED_OPTIONS.has(words[index])) {
 		if (words[index] === "-C") directory = directory === void 0 ? words[index + 1] : `${directory}/${words[index + 1]}`;
 		if (words[index] === "-c" && HOOKS_PATH_OVERRIDE.test(words[index + 1] ?? "")) hooksPathOverride = true;
 		index += 2;
@@ -406,6 +413,39 @@ var ENV_VALUED = /* @__PURE__ */ new Set([
 	"--chdir",
 	"--unset"
 ]);
+var SPLIT_PREFIX = "--split-string=";
+var splitStringPayload = (arg, args, index) => {
+	if (arg === "--split-string") {
+		const payload = args[index + 1];
+		return payload === void 0 ? void 0 : {
+			next: index + 2,
+			payload
+		};
+	}
+	if (arg.startsWith(SPLIT_PREFIX)) return {
+		next: index + 1,
+		payload: arg.slice(15)
+	};
+};
+var shortSplitPayload = (short, valueAt, args, index) => {
+	if (valueAt === short.length - 1) {
+		const payload = args[index + 1];
+		return payload === void 0 ? void 0 : {
+			next: index + 2,
+			payload
+		};
+	}
+	return {
+		next: index + 1,
+		payload: short.slice(valueAt + 1)
+	};
+};
+var marksEmpty = (arg, flags) => arg === "-" || arg === "--ignore-environment" || flags.includes("i");
+var valuedAdvance = (arg, short, valueAt) => {
+	if (ENV_VALUED.has(arg)) return 2;
+	if (valueAt !== -1 && valueAt === short.length - 1) return 2;
+	return 1;
+};
 /**
 * The command `env` runs after its options and assignments, or `'dump'` when it runs none and
 * prints the inherited environment. `-i` starts from an empty environment, and `-S` runs a command.
@@ -414,23 +454,60 @@ var envCommand = (args, start) => {
 	let empty = false;
 	let index = start;
 	let options = true;
+	const sPayloads = [];
 	while (index < args.length) {
 		const arg = args[index];
 		if (options && arg === "--") {
 			options = false;
 			index += 1;
 		} else if (options && arg.startsWith("-")) {
-			if (["--help", "--version"].includes(arg) || arg.startsWith("--split-string")) return;
+			if (["--help", "--version"].includes(arg)) return;
+			if (arg.startsWith("--split-string")) {
+				const parsed = splitStringPayload(arg, args, index);
+				if (parsed === void 0) return;
+				sPayloads.push(parsed.payload);
+				index = parsed.next;
+				continue;
+			}
 			const short = arg.startsWith("--") ? "" : arg.slice(1);
 			const valueAt = short.search(/[CuS]/u);
 			const flags = valueAt === -1 ? short : short.slice(0, valueAt + 1);
-			if (arg === "-" || arg === "--ignore-environment" || flags.includes("i")) empty = true;
-			if (flags.includes("S")) return;
-			index += ENV_VALUED.has(arg) || valueAt !== -1 && valueAt === short.length - 1 ? 2 : 1;
+			if (marksEmpty(arg, flags)) empty = true;
+			if (flags.includes("S")) {
+				const parsed = shortSplitPayload(short, valueAt, args, index);
+				if (parsed === void 0) return;
+				sPayloads.push(parsed.payload);
+				index = parsed.next;
+				continue;
+			}
+			index += valuedAdvance(arg, short, valueAt);
 		} else if (ASSIGNMENT.test(arg)) index += 1;
+		else if (sPayloads.length > 0) break;
 		else return index;
 	}
+	if (sPayloads.length > 0) return {
+		empty,
+		payloads: sPayloads
+	};
 	return empty ? void 0 : "dump";
+};
+var procEnvironDump = (raw) => {
+	const proc = raw.find((word) => PROC_ENVIRON.test(word.replace(ATTACHED_PATH, "")));
+	return proc === void 0 ? void 0 : `reading ${proc.replace(/^</u, "")}`;
+};
+var variableListingDump = (head, options, names) => {
+	if (names.length > 0) return;
+	if (options.length === 0) return `${head} without arguments`;
+	return `${head} ${options.join(" ")} without names`;
+};
+var builtinDump = (head, args, options, names) => {
+	if (head === "printenv") {
+		if (names.length === 0 && !hasLong(options, "--help", "--version")) return "printenv without a variable name";
+		return;
+	}
+	if (head === "set") return args.length === 0 ? "set without arguments" : void 0;
+	if (head === "export") return args.every((arg) => arg === "-p") ? ["export", ...args].join(" ") : void 0;
+	if (head === "declare" || head === "typeset" || head === "readonly") return variableListingDump(head, options, names);
 };
 /** What a simple command dumps from the environment, or undefined when it reads none of it. */
 var environmentDump = (raw) => {
@@ -438,35 +515,32 @@ var environmentDump = (raw) => {
 	let start = unwrap(words);
 	if (start >= words.length) return;
 	if (!NOT_READING.has(basename(words[start]))) {
-		const proc = raw.find((word) => PROC_ENVIRON.test(word.replace(ATTACHED_PATH, "")));
-		if (proc !== void 0) return `reading ${proc.replace(/^</u, "")}`;
+		const proc = procEnvironDump(raw);
+		if (proc !== void 0) return proc;
 	}
 	while (basename(words[start]) === "env") {
 		const next = envCommand(words, start + 1);
 		if (next === "dump") return "env without a command";
+		if (typeof next === "object") {
+			if (next.empty) return;
+			for (const payload of next.payloads) for (const payloadWords of splitCommands(payload)) {
+				const inner = environmentDump(payloadWords);
+				if (inner !== void 0) return `env -S ${payload} runs ${inner}`;
+			}
+			return;
+		}
 		start = next === void 0 ? words.length : unwrap(words, next);
 		if (start >= words.length) return;
 	}
 	const head = basename(words[start]);
 	const args = words.slice(start + 1);
-	const options = args.filter((arg) => arg.startsWith("-"));
-	const names = args.filter((arg) => !arg.startsWith("-"));
-	switch (head) {
-		case "printenv": return names.length === 0 && !hasLong(options, "--help", "--version") ? "printenv without a variable name" : void 0;
-		case "set": return args.length === 0 ? "set without arguments" : void 0;
-		case "export": return args.every((arg) => arg === "-p") ? ["export", ...args].join(" ") : void 0;
-		case "declare":
-		case "typeset": {
-			const flags = shortFlags(options, "");
-			return names.length === 0 && (flags.has("x") || flags.has("p")) ? `${head} ${options.join(" ")} without names` : void 0;
-		}
-		default: return;
-	}
+	return builtinDump(head, args, args.filter((arg) => arg.startsWith("-")), args.filter((arg) => !arg.startsWith("-")));
 };
 /**
 * Ask before a shell command prints the whole environment, which puts every secret in it into the
-* transcript: `env` or `printenv` alone, a bare `set`, `export -p`, `declare -x`/`-p` without
-* names, or reading `/proc/<pid>/environ`, anywhere in a pipeline, list, subshell, or substitution.
+* transcript: `env` or `printenv` alone, `env -S` running a dump, `set`/`export`/`declare`/
+* `typeset`/`readonly` without names, or reading `/proc/<pid>/environ`, anywhere in a pipeline,
+* list, subshell, or substitution.
 */
 var classifyEnvDump = (command) => {
 	for (const text of commandTexts(command)) for (const words of splitCommands(text)) {
