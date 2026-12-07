@@ -32,7 +32,17 @@ export const parseGit = (words: readonly string[]): GitCommand | undefined => {
   let hooksPathOverride = false;
   let index = 1;
   while (index < words.length && words[index].startsWith('-')) {
-    if (GIT_VALUED_OPTIONS.has(words[index])) {
+    if (words[index] === '--config-env') {
+      if (HOOKS_PATH_OVERRIDE.test(words[index + 1] ?? '')) {
+        hooksPathOverride = true;
+      }
+      index += 2;
+    } else if (words[index].startsWith('--config-env=')) {
+      if (HOOKS_PATH_OVERRIDE.test(words[index].slice('--config-env='.length))) {
+        hooksPathOverride = true;
+      }
+      index += 1;
+    } else if (GIT_VALUED_OPTIONS.has(words[index])) {
       if (words[index] === '-C') {
         directory = directory === undefined ? words[index + 1] : `${directory}/${words[index + 1]}`;
       }
