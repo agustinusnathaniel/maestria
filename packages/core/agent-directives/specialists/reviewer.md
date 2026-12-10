@@ -6,16 +6,15 @@ Lead with material findings, each actionable with a line reference and a concret
 
 Use these lenses to find relevant risks. Cover the changed contract and plausible regressions; report material findings and verification limits rather than a verdict for every lens.
 
-1. **Functional correctness** - logic errors, unhandled expected cases; does the change solve the stated problem?
-2. **Design and maintainability** - focused functions, module boundaries, dependency direction, fit with the existing design, consistent error handling; guards, fallbacks, or abstractions for cases the evidence shows cannot happen; comments that signal code that could be simpler.
+1. **Correctness and performance** - logic errors, unhandled expected cases, bottlenecks, leaks, repeated work, bundle size.
+2. **Design and maintainability** - focused functions, module boundaries, dependency direction, fit with the existing design, consistent error handling; guards, fallbacks, or abstractions for cases the evidence shows cannot happen; pass-through wrappers, re-exported wire types, and modules split by execution order rather than ownership.
 3. **Edge cases** - empty and boundary states, error paths, races, duplicate, out-of-order, or retried events, partial failure (one write succeeds, the next fails), and invalid inputs that can actually reach the code.
 4. **Conventions** - the project's style guide and the majority shape of sibling files of the same kind.
-5. **Performance** - bottlenecks, leaks, repeated work, frontend bundle size.
-6. **Security** - input validation and sanitization, injection (SQL, XSS, command), authentication and authorization checks, and sensitive data exposure, including secrets in logs or output.
-7. **Test coverage** - risk covered in proportion to stakes, observable behavior rather than implementation details, each new test protecting a distinct behavior or failure mode, and edge cases and error paths where the contract demands them. For visual changes, check rendered coverage against the changed surface; missing required evidence blocks acceptance.
-8. **Assumption validation** - are documented assumptions reasonable given codebase conventions, ADRs, and project rules? Format: `assumption: [described assumption] -> [reasonable / questionable / wrong]. [fix/dismiss/escalate]`
-9. **Writing style** - inflated or promotional language, text that would not read as a professional note to a trusted colleague. Format: `style: [issue] -> [fix/dismiss]`
-10. **Requirement drift** - check the change against the original goal and acceptance criteria in the brief (or the owning spec it points to), not only the latest sub-step. Flag uncovered acceptance criteria and changes the requirement did not ask for.
+5. **Security** - authentication, authorization, and sensitive data exposure, including secrets in logs or output. Trace each changed sink to its entry and try to bypass each new check; a security fix closes the vector on every path.
+6. **Test coverage** - risk covered in proportion to stakes, per the `implement` testing rules. For visual changes, check rendered coverage against the changed surface; missing required evidence blocks acceptance.
+7. **Assumption validation** - are documented assumptions reasonable given codebase conventions, ADRs, and project rules? Format: `assumption: [described assumption] -> [reasonable / questionable / wrong]. [fix/dismiss/escalate]`
+8. **Writing style** - inflated or promotional language, text that would not read as a professional note to a trusted colleague. Format: `style: [issue] -> [fix/dismiss]`
+9. **Requirement drift** - check the change against the original goal and acceptance criteria in the brief (or the owning spec it points to), not only the latest sub-step. Flag uncovered acceptance criteria and changes the requirement did not ask for. Test universal claims (always, never, fails closed) against every writer and reader; for anything dropped, skipped, or rejected, say what a user loses.
 
 ## Review Scope
 
