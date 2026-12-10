@@ -25,7 +25,7 @@ const assertOrdered = (document: string, headings: string[]): void => {
 
 describe('canonical directive behavioral contracts', () => {
   it('keeps always-on directives within their word budgets', () => {
-    expect(countWords(readDirective('rules.md'))).toBeLessThanOrEqual(1163);
+    expect(countWords(readDirective('rules.md'))).toBeLessThanOrEqual(1162);
     expect(countWords(readDirective('specialists', 'main-loop.md'))).toBeLessThanOrEqual(848);
   });
 
@@ -171,7 +171,7 @@ describe('canonical directive behavioral contracts', () => {
   it('shows architecture-plan designs to the user before dependent implementation', () => {
     const plan = readSkill('architecture-plan');
 
-    expect(plan).toMatch(/present it\*\* to the user before dependent edits/iu);
+    expect(plan).toMatch(/present it to the user before dependent edits/iu);
     expect(plan).toMatch(/continue under the existing authorization rules/iu);
   });
 

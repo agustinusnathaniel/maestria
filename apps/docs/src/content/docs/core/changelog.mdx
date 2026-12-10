@@ -5,6 +5,13 @@ description: Changes to agent directives, global rules, and pipeline methodology
 
 This changelog tracks meaningful changes to how maestria-powered agents behave - what they do differently, what they're stricter about, and what you can expect from them.
 
+## 2026-12-10
+
+- **PR templates are fetched.** A PR opened by API, CLI, or an agent tool gets no template, so the agent fetches the project or organization template, fills it, and checks the published body keeps its headings.
+- **A known limit cannot hide a loss.** A correctness finding whose worst case is lost or wrong user data, lost access, or a failure nobody can trace is fixed or shown impossible; a one-line known-limit note no longer clears it.
+- **Sharper review.** The reviewer traces each changed sink to its entry and tries to bypass each new check, tests claims like "always" or "fails closed" against every writer and reader, and says what a user loses when something is dropped or rejected.
+- **Fewer, sharper method skills.** `diagnose` writes down and tests the shared premise after two fixes fail on it, and fixes a repeated mistake at the most durable level (type, lint, test) before prose. `implement` proves a change that branches on a variant once per variant and treats evidence older than the last edit as stale. Optional rituals, duplicate testing bullets, and numbered steps are gone, and "Match effort to stakes" is a calibration rule, no longer marked non-negotiable.
+
 ## 2026-12-02
 
 - **Every fix checks for copies.** After a fix, `diagnose` searches for the same cause elsewhere (copied code, sibling handlers, the same misuse), and the PR body says what it found: `Similar occurrences: N, fixed in <where>` or `none found, searched <what>`.

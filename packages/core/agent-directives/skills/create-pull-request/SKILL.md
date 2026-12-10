@@ -15,7 +15,7 @@ For multi-slice outcomes, plan PR boundaries early around independently acceptab
 
 Write an explicit title in the repository's convention (Conventional Commits when it has none), not inferred from commit messages, scoped to the user-visible outcome or maintainer benefit.
 
-When the project defines a PR template, map the information below into it without dropping anything required. Otherwise use these literal `##` headings in this order:
+When the project or organization defines a PR template, fetch it (API, CLI, and agent tools skip it) and map the information below into it without dropping anything required. Otherwise use these literal `##` headings in this order:
 
 ```markdown
 ## Summary
@@ -49,18 +49,16 @@ In Changes, describe what changed and why rather than the editing action, group 
 
 ## Publishing
 
-A draft-only request is complete when the title and body are usable and every outstanding item is reported; it never presents itself as published. When asked to create or update the PR, publish with the host's existing tooling, checking its current help, then read back the published body: it matches the current diff, attachments render, and links resolve. Report delivery only after that readback; an unavailable or forbidden publishing step leaves the outcome incomplete with the exact blocker.
+A draft-only request is complete when the title and body are usable and every outstanding item is reported; it never presents itself as published. When asked to create or update the PR, publish with the host's existing tooling, checking its current help, then read back the published body: it matches the current diff, keeps the template headings, attachments render, and links resolve. Report delivery only after that readback; an unavailable or forbidden publishing step leaves the outcome incomplete with the exact blocker.
 
 ## Visual evidence
 
-A change to a rendered surface requires evidence. That includes output people read (messages, emails, reports, CLI output), so a server-side change to such output is never `Not applicable`. Capture, publication in the PR body, and readback are separate stages; a local path satisfies only the first.
+A change to a rendered surface, including output people read (messages, emails, reports, CLI output), requires evidence, even when the change is server-side. Capture, publication in the PR body, and readback are separate stages: a local path satisfies only the first, and session-log references or comments satisfy none. Required evidence absent from the published body leaves delivery incomplete.
 
-- **Capture** the affected screen or interaction and its relevant responsive or state variants (for a shared layout or component, every screen that mounts it, or a stated sample and why) with an available browser or capture tool, only while password, token, and other secret fields are empty or masked (captures are output too); a missing desktop display does not rule out headless capture, and a representative terminal transcript can serve for text-only CLI output. Inspect captures when vision is available, otherwise label them visually unverified. Commit evidence files only when project policy requires it.
-- **Record** each artifact as path, caption, and coverage gaps: what it shows and which variants remain unchecked. Report evidence as captured, unavailable with the checked limitation, or unnecessary with a concrete reason. Source-only documentation edits and mechanical moves that preserve rendering can reuse existing evidence; a refactor label or passing build does not establish unchanged visuals.
-- **Present** evidence by changed screen, message, or behavior as the reader sees it, labeling each artifact's state, viewport, or theme, and any render produced from a test fixture as "example data". Default to a before/after table (Area | Before | After | What changed), or a captioned list for a single state. Pair captures with matching viewports and states, name the intended difference, and disclose missing baselines instead of fabricating them.
-- **Publish** in the PR body as an attachment or accessible link with a caption. On GitHub, `gh pr create --attach` or `gh pr edit --attach` (recent `gh`) hosts captures. In a PR stack, every PR carries its own evidence. If upload is unavailable, preserve the local artifact, give its path in the handoff, and state the attachment limitation.
-
-Required evidence absent from the published body leaves delivery incomplete; session-log references and comments do not count, and it never silently becomes a follow-up.
+- **Capture** each affected screen or interaction with its responsive and state variants (every screen that mounts a changed shared layout or component, or a stated sample and why), with secret fields empty or masked. A missing display does not rule out headless capture; a terminal transcript can serve for text-only CLI output. Inspect captures, or label them visually unverified without vision. Commit evidence files only when project policy requires it.
+- **Record** each artifact's path, caption, and unchecked variants; report evidence as captured, unavailable with the checked limitation, or unnecessary with a concrete reason. Source-only doc edits and moves that keep rendering can reuse evidence; a refactor label or passing build does not show unchanged visuals.
+- **Present** what the reader sees: a before/after table (Area | Before | After | What changed) at matching viewports and states, or a captioned list for one state. Label each capture's state, viewport, or theme, and fixture renders "example data"; disclose a missing baseline, never fabricate one.
+- **Publish** as a captioned attachment or link in the body (on GitHub, `gh pr create --attach` or `gh pr edit --attach`); each stacked PR carries its own. If upload is unavailable, preserve the local artifact, give its path, and state the limitation.
 
 ## After a push
 
@@ -68,4 +66,4 @@ Re-read the approval and merge state, since a push can drop an approval, and re-
 
 ## Ready check
 
-Before marking a PR ready for review or calling it ready to merge: the branch is current with its base, the affected suites pass at the head, the whole diff has had a correctness pass, every CI check, review body, and thread (bots included) is read and triaged with evidence (fixed, or answered with why not), no unresolved thread blocks merge, no reviewer's current state is "changes requested" even with every thread resolved (re-request a stale bot review), and the title and body are true at the head. Fix correctness findings by default; decline one only with evidence the case cannot occur (call order, locks, stored state) or a one-line known-limit reason in the body, and answer every part of a multi-part finding.
+Before marking a PR ready for review or calling it ready to merge: the branch is current with its base, the affected suites pass at the head, the whole diff has had a correctness pass, every CI check, review body, and thread (bots included) is read and triaged with evidence (fixed, or answered with why not), no unresolved thread blocks merge, no reviewer's current state is "changes requested" even with every thread resolved (re-request a stale bot review), and the title and body are true at the head. Fix correctness findings by default; decline one only with evidence the case cannot occur (call order, locks, stored state) or a one-line known-limit reason in the body, which never covers lost or wrong user data, lost access, or a failure nobody can trace; answer every part of a multi-part finding.

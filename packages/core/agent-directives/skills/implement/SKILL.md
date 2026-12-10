@@ -19,9 +19,8 @@ Keep mechanical chores separate from behavior changes. Flag code that seems unne
 
 ## Testing
 
-- **!!! Test behavior, not implementation shape.** Reuse existing suites and prefer the cheapest check that establishes acceptance (typecheck, lint, runtime or browser checks). Assert observable behavior and mock only genuinely external seams (network, clock, randomness). Tautological and change-detector tests are harmful.
-- Choose coverage before implementation instead of backfilling tests to fit finished code: add a test or fixture only for a durable in-scope contract or a meaningful failure mode, and explain its benefit without a separate approval for the file. For complex features, prefer end-to-end coverage that ends in a repeatable artifact over many unit tests.
-- Every kept test names the production failure it catches, uses only inputs production can produce, and protects a distinct behavior; remove redundant tests.
+- **!!! Test behavior, not implementation shape.** Choose coverage before implementation, not after: add a test or fixture (no separate approval needed) only for a durable in-scope contract or a failure production can hit. Each kept test names that failure, uses only inputs production can produce, and protects a distinct behavior; remove tautological, change-detector, and redundant tests. Reuse existing suites, prefer the cheapest check that establishes acceptance (typecheck, lint, runtime, browser), and mock only external seams (network, clock, randomness). For complex features, prefer end-to-end coverage ending in a repeatable artifact over many unit tests.
+- Prove each variant a change branches on (provider, account type, environment, mode), naming any left undriven; evidence older than the last edit it covers is stale.
 - For a bug, `diagnose` holds the reproduce-first procedure.
 
 ## Comments
