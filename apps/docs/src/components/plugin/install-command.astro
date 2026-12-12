@@ -34,10 +34,10 @@ const { command, location = 'plugin-hero', align = 'center', caption = true } = 
 >
   <div class="install-chip inline-flex items-stretch rounded-[8px] bg-home-surface border border-home-border overflow-hidden max-w-full">
     <span class="flex items-center pl-4 pr-2 font-mono text-sm text-home-accent select-none" aria-hidden="true">$</span>
-    <code class="flex items-center py-2.5 font-mono text-[0.8125rem] text-home-text whitespace-nowrap">{command}</code>
+    <code class="flex items-center py-2.5 font-mono text-[0.8125rem] text-home-text whitespace-normal text-left">{command}</code>
     <button
       type="button"
-      class="copy-btn inline-flex cursor-pointer items-center justify-center self-stretch w-10 ml-1 mr-0.5 rounded-[4px] bg-transparent border-0 text-home-text-muted hover:text-home-text hover:bg-home-surface-raised focus:text-home-text focus:bg-home-surface-raised transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
+      class="copy-btn inline-flex cursor-pointer items-center justify-center self-stretch shrink-0 w-10 ml-1 mr-0.5 rounded-[4px] bg-transparent border-0 text-home-text-muted hover:text-home-text hover:bg-home-surface-raised focus:text-home-text focus:bg-home-surface-raised transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
       aria-label="Copy install command"
       data-install-cmd={command}
     >

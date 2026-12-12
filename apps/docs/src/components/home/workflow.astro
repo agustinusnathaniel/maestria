@@ -1,0 +1,285 @@
+---
+import { markAttrs, marks } from '@/data/marks.js';
+import { laneGroups, routes } from '@/data/routes.js';
+
+const lanes = new Map(laneGroups.flatMap((group) => group.lanes).map((lane) => [lane.id, lane]));
+---
+<section class="workflow" id="pipeline" aria-label="Example workflows">
+  <div class="route-tabs" role="tablist" aria-label="Example tasks" data-tabs="route">
+    {routes.map((route, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`route-tab-${route.id}`}
+        aria-controls={`route-${route.id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+      >
+        <svg width="17" height="17" {...markAttrs} set:html={marks[route.mark]} />
+        {route.label}
+      </button>
+    ))}
+  </div>
+
+  {routes.map((route, index) => (
+    <div
+      class="task"
+      role="tabpanel"
+      tabindex="0"
+      id={`route-${route.id}`}
+      aria-labelledby={`route-tab-${route.id}`}
+      hidden={index !== 0}
+    >
+      <div class="prompt">
+        <svg width="19" height="19" {...markAttrs} set:html={marks.opencode} />
+        <code>{route.mode && <strong>{route.mode} </strong>}{route.task}</code>
+        <small>{route.steps.length} steps</small>
+      </div>
+      <ol>
+        {route.steps.map((step) => {
+          const lane = lanes.get(step.lane);
+          return lane && (
+            <li title={step.artifact}>
+              <span><svg width="21" height="21" {...markAttrs} set:html={marks[lane.mark]} /></span>
+              {lane.name}
+              <span class="sr-only"> ({step.artifact})</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p>{route.rationale}</p>
+    </div>
+  ))}
+</section>
+
+<style>
+  .workflow {
+    width: min(100%, 56.125rem);
+    border: 1px solid var(--home-border);
+    border-radius: 1.25rem;
+    background: var(--home-surface);
+    box-shadow: var(--home-shadow);
+    overflow: hidden;
+    text-align: center;
+  }
+  .route-tabs {
+    display: flex;
+    justify-content: center;
+    padding: 0.6875rem;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--home-border);
+    background: var(--home-surface-raised);
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1.1875rem;
+    min-height: 2.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--home-text-soft);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 530;
+    cursor: pointer;
+  }
+  button[aria-selected='true'] {
+    background: var(--home-surface);
+    box-shadow:
+      0 1px 4px #0001,
+      0 0 0 1px var(--home-border);
+    color: var(--home-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      background: var(--home-tint);
+    }
+  }
+  .task {
+    padding: 1.5625rem 2.25rem 1.6875rem;
+  }
+  .task:focus-visible {
+    outline: 2px solid var(--home-focus);
+    outline-offset: -3px;
+  }
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--home-accent);
+    margin-bottom: 1.6875rem;
+    text-align: start;
+    line-height: 1.5;
+  }
+  .prompt svg {
+    flex: none;
+  }
+  .prompt code {
+    color: var(--home-text);
+    font-size: 1rem;
+  }
+  strong {
+    color: var(--home-accent);
+  }
+  small {
+    margin-left: auto;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--home-text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  ol {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    margin: 0 -1.125rem 1.375rem;
+  }
+  li {
+    display: grid;
+    justify-items: center;
+    position: relative;
+    list-style: none;
+    font-size: 0.875rem;
+    font-weight: 530;
+    line-height: 1.5;
+    flex: 1;
+    max-width: 10.375rem;
+    gap: 0.4375rem;
+  }
+  li span:first-child {
+    border-radius: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    color: var(--home-accent);
+    border: 1px solid color-mix(in srgb, var(--home-accent) 25%, var(--home-surface));
+    background: var(--home-tint);
+  }
+  li:last-child span:first-child {
+    background: var(--home-ink-button);
+    color: var(--home-ink-button-text);
+  }
+  li:not(:last-child)::before,
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.375rem;
+    left: calc(50% + 1.375rem);
+    width: calc(100% - 2.75rem);
+    height: 1px;
+    background: color-mix(in srgb, var(--home-accent) 47%, var(--home-surface));
+  }
+  li:not(:last-child)::after {
+    top: 1.1875rem;
+    left: calc(100% - 0.1875rem);
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--home-accent);
+    transform: rotate(45deg);
+    border-radius: 1px;
+  }
+  .task p {
+    margin: 0;
+    color: var(--home-text-soft);
+    text-wrap: pretty;
+    line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .task[data-pointer] {
+      transition: opacity 160ms ease-out;
+      @starting-style {
+        opacity: 0.4;
+      }
+    }
+  }
+  @media (max-width: 760px) {
+    .task {
+      padding: 1.25rem;
+    }
+    .route-tabs {
+      gap: 0.25rem;
+    }
+    button {
+      font-size: 0.875rem;
+      padding: 0 0.625rem;
+    }
+    .prompt code {
+      font-size: 0.875rem;
+    }
+    li {
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .workflow {
+      border-radius: 1rem;
+    }
+    .route-tabs {
+      padding: 0.4375rem;
+      gap: 0.125rem;
+      flex-wrap: wrap;
+    }
+    button {
+      font-size: 0.8125rem;
+      padding: 0 0.4375rem;
+    }
+    button svg,
+    small {
+      display: none;
+    }
+    .task {
+      text-align: left;
+      padding: 1.125rem 1.125rem 1.25rem;
+    }
+    .task:focus-visible {
+      outline: 2px solid var(--home-focus);
+      outline-offset: -3px;
+    }
+    .prompt {
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    ol {
+      flex-direction: column;
+      margin: 0 0 0.9375rem;
+      gap: 0.5625rem;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      max-width: none;
+    }
+    li span:first-child {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+    li svg {
+      width: 1rem;
+      height: 1rem;
+    }
+    li:not(:last-child)::before {
+      left: 0.875rem;
+      top: 1.75rem;
+      width: 1px;
+      height: 0.5625rem;
+    }
+    li:not(:last-child)::after {
+      display: none;
+    }
+    .task p {
+      font-size: 0.9375rem;
+    }
+  }
+  @media (max-width: 375px) {
+    button {
+      width: 48%;
+    }
+  }
+</style>

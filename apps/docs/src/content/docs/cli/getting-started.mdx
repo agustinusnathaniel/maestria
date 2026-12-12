@@ -1,23 +1,27 @@
 ---
-title: Getting Started
+title: Getting started
 description: Install and use maestria to manage host integrations and portable Agent Plugins across supported coding agent platforms.
 ---
 
 import AllPackageManagers from '@/components/all-package-managers.astro';
 
-The maestria CLI runs on Node.js 22.12 or later. You do not need to install it: invoke it with npx or another package runner.
+Install maestria in the coding tools you already use. You’ll need Node.js 22.12 or later and at least one supported coding agent. Run the CLI with npx or another package runner without installing it globally.
 
-## Quick Start
+## Quick start
 
-### Check Your Platforms
+### Check your platforms
 
 <AllPackageManagers type="dlx" pkg="maestria@latest" args="status" />
 
 This checks which supported coding-agent CLIs are on your PATH and whether maestria is installed for each one. With no command, maestria defaults to status.
 
-### Install a Host Integration
+### Install a host integration
 
-Install all detected platforms:
+Choose one or more platforms from the interactive list.
+
+<AllPackageManagers type="dlx" pkg="maestria@latest" args="install" />
+
+To install on all detected platforms at once, run the following command.
 
 <AllPackageManagers type="dlx" pkg="maestria@latest" args="install --all" />
 

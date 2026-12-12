@@ -1,0 +1,71 @@
+---
+const strands = Array.from({ length: 90 }, (_, index) => index / 89);
+---
+<svg class="ribbons" aria-hidden="true" viewBox="0 0 1440 670" preserveAspectRatio="none" fill="none">
+  {[false, true].map((right) => (
+    <g transform={right ? 'translate(1440 0) scale(-1 1)' : undefined}>
+      {strands.map((t, i) => {
+        const start = (right ? 143 : 98) + 295 * t;
+        const x = right ? 360 - 180 * t : 240 - 100 * t;
+        const y = right ? 345 - 400 * t : 510 - 560 * t;
+        const bend = right ? 215 + 260 * t : 124 + 290 * t;
+        return (
+          <path
+            d={`M-75 ${Math.round(start)} C${Math.round(x)} ${Math.round(y)} ${Math.round(80 - t * 100)} ${Math.round(bend)} ${Math.round(485 - 55 * t)} ${Math.round(490 + 145 * t)} S650 530 770 550`}
+            stroke-opacity={(0.66 + 0.28 * t).toFixed(2)}
+            stroke-width={i % 5 === 0 ? 1.6 : 1.25}
+          />
+        );
+      })}
+    </g>
+  ))}
+</svg>
+<style>
+  .ribbons {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 41.25rem;
+    pointer-events: none;
+    stroke: #3ca277;
+  }
+  :global([data-theme='light']) .ribbons {
+    stroke: #269065;
+  }
+  @media (max-width: 1100px) {
+    .ribbons {
+      height: 37rem;
+    }
+  }
+  @media (min-width: 1000px) and (max-height: 825px) {
+    .ribbons {
+      height: 33rem;
+    }
+  }
+  @media (max-width: 910px) {
+    .ribbons {
+      height: 33rem;
+      top: 2.5rem;
+      width: 122%;
+      left: -11%;
+    }
+  }
+  @media (max-width: 760px) {
+    .ribbons {
+      top: 8rem;
+      height: 24rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .ribbons {
+      height: 15rem;
+      top: 13rem;
+    }
+  }
+  @media (max-width: 375px) {
+    .ribbons {
+      top: 15rem;
+    }
+  }
+</style>

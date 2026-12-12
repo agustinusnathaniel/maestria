@@ -1,14 +1,4 @@
-/**
- * Example routes for the homepage score. Each lane is one step of the method;
- * a route plays only the steps its task needs, so idle lanes show what the
- * main loop skipped. Mirrors /core/pipeline/ and the main-loop routing rules
- * in packages/core/agent-directives/specialists/main-loop.md.
- *
- * A lane with `skill` names a method skill in
- * packages/core/agent-directives/skills/; tests/homepage-data.test.ts checks
- * it. Steps play in order, one column per step.
- */
-
+/** Sample workflows in the order used by /core/pipeline/. */
 export interface Lane {
   id: string;
   /** Row label. */
@@ -27,6 +17,7 @@ export interface RouteStep {
 
 export interface Route {
   id: string;
+  mark: string;
   /** Tab label. */
   label: string;
   /** Mode keyword typed before the task, if any (see /core/how-it-works/). */
@@ -41,12 +32,12 @@ export interface Route {
 export const laneGroups: { stage: string; lanes: Lane[] }[] = [
   {
     lanes: [
-      { id: 'recon', mark: 'recon', name: 'recon', skill: 'recon' },
-      { id: 'diagnose', mark: 'diagnose', name: 'diagnose', skill: 'diagnose' },
+      { id: 'recon', mark: 'recon', name: 'Explore', skill: 'recon' },
+      { id: 'diagnose', mark: 'diagnose', name: 'Diagnose', skill: 'diagnose' },
       {
         id: 'architecture-plan',
         mark: 'architecturePlan',
-        name: 'architecture-plan',
+        name: 'Plan',
         skill: 'architecture-plan',
       },
     ],
@@ -54,19 +45,19 @@ export const laneGroups: { stage: string; lanes: Lane[] }[] = [
   },
   {
     lanes: [
-      { id: 'implement', mark: 'implement', name: 'Implement' },
-      { id: 'docs-update', mark: 'docsUpdate', name: 'docs-update', skill: 'docs-update' },
+      { id: 'implement', mark: 'implement', name: 'Build' },
+      { id: 'docs-update', mark: 'docsUpdate', name: 'Document', skill: 'docs-update' },
       { id: 'verify', mark: 'verify', name: 'Verify' },
     ],
     stage: 'Make',
   },
   {
     lanes: [
-      { id: 'reviewer', mark: 'reviewer', name: 'Reviewer' },
+      { id: 'reviewer', mark: 'reviewer', name: 'Review' },
       {
         id: 'create-pull-request',
         mark: 'pullRequest',
-        name: 'create-pull-request',
+        name: 'Open PR',
         skill: 'create-pull-request',
       },
     ],
@@ -78,9 +69,9 @@ export const routes: Route[] = [
   {
     id: 'feature',
     label: 'New feature',
+    mark: 'pullRequest',
     mode: 'fein',
-    rationale:
-      'The fein keyword asks for the full method: map the code, settle the design, build and document it, then a review by someone who did not write it.',
+    rationale: 'A new API limit needs a design, tests, updated docs and an independent review.',
     steps: [
       { artifact: 'Upload path mapped', lane: 'recon' },
       { artifact: 'Per-key token bucket', lane: 'architecture-plan' },
@@ -90,13 +81,13 @@ export const routes: Route[] = [
       { artifact: 'Approved', lane: 'reviewer' },
       { artifact: 'PR opened', lane: 'create-pull-request' },
     ],
-    task: 'Add rate limiting to the upload API',
+    task: 'Limit uploads per API key',
   },
   {
     id: 'bug',
     label: 'Bug fix',
-    rationale:
-      'No mode needed. The cause is unknown, so diagnose finds it before any fix; the design is not in question, so no plan.',
+    mark: 'diagnose',
+    rationale: 'Reproduce the failure, fix the cause, then prove the regression test passes.',
     steps: [
       { artifact: 'Proxy body limit', lane: 'diagnose' },
       { artifact: 'Fix + regression test', lane: 'implement' },
@@ -109,9 +100,9 @@ export const routes: Route[] = [
   {
     id: 'research',
     label: 'Research',
+    mark: 'recon',
     mode: 'sonar',
-    rationale:
-      'The sonar keyword is research only: it maps the code, weighs the options, and stops at a recommendation without changing a file.',
+    rationale: 'Compare the options and recommend a path without changing any files.',
     steps: [
       { artifact: 'Current flow mapped', lane: 'recon' },
       { artifact: 'Options + recommendation', lane: 'architecture-plan' },
@@ -121,9 +112,10 @@ export const routes: Route[] = [
   {
     id: 'small',
     label: 'Small edit',
+    mark: 'docsUpdate',
     mode: 'blitz',
     rationale:
-      'The blitz keyword skips optional ceremony for familiar, low-risk work. Safety, authorization, and required review still apply.',
+      'Fix the typo and check the rendered page. A familiar edit can skip the design work.',
     steps: [
       { artifact: 'Typo fixed', lane: 'implement' },
       { artifact: 'Page renders', lane: 'verify' },
