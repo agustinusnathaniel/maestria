@@ -54,7 +54,6 @@ describe('homepage data', () => {
     }
   });
 
-  // The narrow layout drops the time axis and relies on lane order matching step order.
   it('plays each route down the lanes in order', () => {
     const laneIndex = new Map(lanes.map((lane, index) => [lane.id, index]));
     for (const route of routes) {
@@ -66,7 +65,11 @@ describe('homepage data', () => {
   });
 
   it('draws every mark it references', () => {
-    for (const mark of [...lanes.map((lane) => lane.mark), ...kit.map((part) => part.mark)]) {
+    for (const mark of [
+      ...lanes.map((lane) => lane.mark),
+      ...kit.map((part) => part.mark),
+      ...routes.map((route) => route.mark),
+    ]) {
       expect(marks, mark).toHaveProperty(mark);
     }
   });

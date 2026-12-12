@@ -1,0 +1,24 @@
+---
+import Claude from '@/assets/hosts/claude.svg';
+import Codex from '@/assets/hosts/codex.svg';
+import Cursor from '@/assets/hosts/cursor.svg';
+import Kimi from '@/assets/hosts/kimi.svg';
+import OpenCode from '@/assets/hosts/opencode.svg';
+import Pi from '@/assets/hosts/pi.svg';
+
+export const hostMarks = {
+  'claude-code': Claude,
+  codex: Codex,
+  cursor: Cursor,
+  'kimi-code': Kimi,
+  opencode: OpenCode,
+  pi: Pi,
+};
+
+interface Props {
+  host: keyof typeof hostMarks;
+}
+
+const Mark = hostMarks[Astro.props.host];
+---
+<Mark aria-hidden="true" width="1em" height="1em" />

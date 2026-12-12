@@ -1,0 +1,58 @@
+---
+import Logo from '@/assets/logo.svg';
+import HostMark from './host-mark.astro';
+
+// Back to front, so the nearer switches cover the sides of the taller ones.
+const keys = [
+  ['opencode', 0, -92],
+  ['pi', -92, -46],
+  ['claude-code', 92, -46],
+  ['branch', -184, 0],
+  ['logo', 0, 0],
+  ['codex', 184, 0],
+  ['kimi-code', -92, 46],
+  ['cursor', 92, 46],
+  ['terminal', 0, 92],
+] as const;
+---
+<svg viewBox="-310 -245 620 490" aria-hidden="true" class="keyboard">
+  <defs>
+    <pattern id="key-grid" width="184" height="92" patternUnits="userSpaceOnUse">
+      <path d="M0 0L184 92M184 0L0 92" stroke="currentColor" stroke-dasharray="3 5" fill="none" />
+      <circle cx="92" cy="46" r="2.5" fill="currentColor" />
+    </pattern>
+    <g id="key-base" transform="matrix(.707 .354 -.707 .354 0 0)">
+      <rect x="-58" y="-58" width="124" height="124" rx="20" fill="#030707" stroke="#283730" />
+      <rect x="-58" y="-58" width="114" height="114" rx="16" fill="#080f0e" stroke="#50605b" stroke-width="2" />
+    </g>
+  </defs>
+  <rect x="-310" y="-245" width="620" height="490" fill="url(#key-grid)" opacity=".32" />
+  {keys.map(([key, x, y]) => {
+    const primary = key === 'logo';
+    const lift = primary ? 84 : 45;
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <use href="#key-base" />
+        <path d={`M-71 -${lift}L-77 0Q-77 5 -68 10L-12 38Q0 44 12 38L68 10Q77 5 77 0L71 -${lift}Z`} fill={primary ? '#206748' : '#273331'} />
+        <path d={`M0 41Q6 41 12 38L68 10Q77 5 77 0L71 -${lift}H0Z`} fill="#011510" opacity=".26" />
+        <g transform={`translate(0 -${lift}) matrix(.707 .354 -.707 .354 0 0)`} color="#e3eeea">
+          <rect x="-52" y="-52" width="104" height="104" rx="17" fill={primary ? '#218254' : '#394743'} stroke={primary ? '#66bb8d' : '#71817a'} stroke-width="1.7" />
+          <rect x="-48" y="-48" width="96" height="96" rx="14" fill={primary ? '#186c46' : '#32403c'} stroke={primary ? '#2c9160' : '#42524c'} />
+          {key === 'logo' ? <Logo x="-39" y="-39" width="78" height="78" /> :
+            key === 'terminal' ? <path d="M-17 -12L-5 0L-17 12M2 12H19" fill="none" stroke="currentColor" stroke-width="4" /> :
+            key === 'branch' ? <g stroke="currentColor" stroke-width="4" fill="none">
+              <circle cx="-12" cy="-14" r="4"/><circle cx="-12" cy="14" r="4"/><circle cx="12" cy="-12" r="4"/>
+              <path d="M-12 -10V10M12 -8Q12 6 -12 6" />
+            </g> :
+            <g transform="translate(-24 -24)" font-size="48"><HostMark host={key} /></g>}
+        </g>
+      </g>
+    );
+  })}
+</svg>
+<style>
+  .keyboard {
+    width: 100%;
+    color: var(--home-text-muted);
+  }
+</style>

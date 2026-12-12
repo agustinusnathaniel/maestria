@@ -11,6 +11,7 @@ export default defineConfig({
     starlight({
       components: {
         Head: './src/components/starlight-head.astro',
+        SiteTitle: './src/components/site-title.astro',
       },
       customCss: ['./src/styles/global.css'],
       description:
