@@ -3,7 +3,6 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 
 import HostMark, { hostMarks } from '@/components/home/host-mark.astro';
 import Keyboard from '@/components/home/keyboard.astro';
-import Ribbons from '@/components/home/ribbons.astro';
 import Workflow from '@/components/home/workflow.astro';
 import InstallCommand from '@/components/plugin/install-command.astro';
 import SiteFooter from '@/components/plugin/site-footer.astro';
@@ -51,7 +50,6 @@ const principles = [
 >
   <div class="home not-content">
     <div class="intro">
-      <Ribbons />
       <section class="hero" aria-labelledby="home-title">
         <h1 id="home-title">One workflow for your <br />coding agents.</h1>
         <p>
@@ -191,8 +189,6 @@ const principles = [
     display: flex;
     flex-direction: column;
     align-items: center;
-    position: relative;
-    isolation: isolate;
     padding: clamp(3.5rem, 5vw, 5.75rem) 1.5rem 0;
     margin-bottom: var(--home-section-gap);
     text-align: center;
