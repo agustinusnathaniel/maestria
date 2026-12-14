@@ -316,42 +316,11 @@ describe('model context', () => {
   });
 });
 
-const shellCall = (command: string) =>
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the guard reads only the tool and input.
-  ({ input: { command }, tool: 'shell' }) as unknown as ToolHooks['execute.before'];
 const evaluation = (command: string, effect: PermissionEvaluation['effect'] = 'allow') =>
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the guard reads only the action, resources, and effect.
-  ({ action: 'shell', effect, resources: [command] }) as unknown as PermissionEvaluation;
+  ({ action: 'shell', effect, resources: command.split(' | ') }) as unknown as PermissionEvaluation;
 
-describe('shell safety guard', () => {
-  it('fails a hook bypass before the shell command runs', async () => {
-    const { registrations } = await load();
-    const exit = await Effect.runPromiseExit(
-      registrations['execute.before']?.(shellCall('git commit --no-verify -m x')) ?? Effect.void,
-    );
-    expect(exit._tag).toBe('Failure');
-    expect(JSON.stringify(exit)).toContain('--no-verify skips repository hooks');
-    const askLater = await Effect.runPromiseExit(
-      registrations['execute.before']?.(shellCall('git push --force')) ?? Effect.void,
-    );
-    expect(askLater._tag).toBe('Success');
-  });
-
-  it('turns risky history edits into a native approval prompt and leaves config denies final', async () => {
-    const { registrations } = await load();
-    const ask = evaluation('git reset --hard');
-    await Effect.runPromise(registrations.evaluate?.(ask) ?? Effect.void);
-    expect(ask.effect).toBe('ask');
-    expect(ask.message).toContain('reset --hard');
-    const routine = evaluation('git status');
-    await Effect.runPromise(registrations.evaluate?.(routine) ?? Effect.void);
-    expect(routine).toMatchObject({ effect: 'allow' });
-    const denied = evaluation('git push --force', 'deny');
-    await Effect.runPromise(registrations.evaluate?.(denied) ?? Effect.void);
-    expect(denied).toMatchObject({ effect: 'deny' });
-    expect(denied.message).toBeUndefined();
-  });
-
+describe('environment-dump guard', () => {
   it('asks before a whole-environment dump and allows shell options', async () => {
     const { registrations } = await load();
     const dump = evaluation('env | grep TOKEN');
@@ -361,5 +330,20 @@ describe('shell safety guard', () => {
     const options = evaluation('set -euo pipefail');
     await Effect.runPromise(registrations.evaluate?.(options) ?? Effect.void);
     expect(options).toMatchObject({ effect: 'allow' });
+  });
+
+  it('leaves config denies final and git commands to the host', async () => {
+    const { registrations } = await load();
+    const denied = evaluation('printenv', 'deny');
+    await Effect.runPromise(registrations.evaluate?.(denied) ?? Effect.void);
+    expect(denied).toMatchObject({ effect: 'deny' });
+    expect(denied.message).toBeUndefined();
+    for (const command of ['git reset --hard', 'git push --force origin main']) {
+      const git = evaluation(command);
+      // oxlint-disable-next-line eslint/no-await-in-loop -- each evaluation mutates its own event.
+      await Effect.runPromise(registrations.evaluate?.(git) ?? Effect.void);
+      expect(git).toMatchObject({ effect: 'allow' });
+    }
+    expect(registrations['execute.before']).toBeUndefined();
   });
 });

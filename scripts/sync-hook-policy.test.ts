@@ -45,25 +45,22 @@ const loadCode = async <T>(code: string): Promise<T> => {
 /** Independent expected surface of the real policy entry. */
 const EXPECTED_POLICY_EXPORTS = [
   'ALLOW',
-  'PROTECTED_BRANCH',
   'classifyEmailScan',
   'classifyEnvDump',
   'classifyGeneratedEdit',
-  'classifyGitSafety',
   'editTargets',
   'findEmails',
   'generatedMarker',
   'maskEmail',
   'outgoingText',
   'splitCommands',
-  'strictest',
 ];
 
 interface PolicySmoke {
   classifyEnvDump: (command: string) => { verdict: string };
-  classifyGitSafety: (
-    command: string,
-    context: { currentBranch: () => string },
+  classifyGeneratedEdit: (
+    files: string[],
+    readHead: (file: string) => string | undefined,
   ) => { verdict: string };
 }
 
@@ -115,10 +112,7 @@ describe('hookPolicyModule', () => {
 
     expect(policy.classifyEnvDump('env | grep TOKEN').verdict).toBe('ask');
     expect(policy.classifyEnvDump('printenv HOME').verdict).toBe('allow');
-    expect(
-      policy.classifyGitSafety('git commit --no-verify -m x', { currentBranch: () => 'feature/x' })
-        .verdict,
-    ).toBe('block');
+    expect(policy.classifyGeneratedEdit(['gen.ts'], () => '// @generated\n').verdict).toBe('ask');
   });
 
   it('supports aliases, module scope, and top-level dependency evaluation', async () => {

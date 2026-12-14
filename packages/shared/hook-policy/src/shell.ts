@@ -78,51 +78,8 @@ export const program = (words: readonly string[]): string[] => {
 
 export const basename = (file: string): string => file.slice(file.lastIndexOf('/') + 1);
 
-/** Short flags in clusters such as `-an`; a flag in `valued` takes the rest of its cluster or the next word. */
-export const shortFlags = (args: readonly string[], valued: string): Set<string> => {
-  const flags = new Set<string>();
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === '--') {
-      break;
-    }
-    if (arg.startsWith('-') && !arg.startsWith('--') && arg.length > 1) {
-      for (let position = 1; position < arg.length; position += 1) {
-        flags.add(arg[position]);
-        if (valued.includes(arg[position])) {
-          if (position === arg.length - 1) {
-            index += 1;
-          }
-          break;
-        }
-      }
-    }
-  }
-  return flags;
-};
-
 export const hasLong = (args: readonly string[], ...names: string[]): boolean =>
   args.some((arg) => names.some((name) => arg === name || arg.startsWith(`${name}=`)));
-
-/** Positional arguments, skipping options and the values of options listed in `valued`. */
-export const positionals = (args: readonly string[], valued: ReadonlySet<string>): string[] => {
-  const result: string[] = [];
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === '--') {
-      result.push(...args.slice(index + 1));
-      break;
-    }
-    if (arg.startsWith('-')) {
-      if (valued.has(arg)) {
-        index += 1;
-      }
-    } else {
-      result.push(arg);
-    }
-  }
-  return result;
-};
 
 /** Index of the `)` that closes the `(` at `open`, skipping quoted text; the end when unclosed. */
 const closingParen = (text: string, open: number): number => {

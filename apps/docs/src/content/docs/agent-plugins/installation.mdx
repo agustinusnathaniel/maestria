@@ -111,7 +111,7 @@ Codex plugins cannot ship agents, so a full setup has two parts. The Codex plugi
 
 ### Codex CLI
 
-The maestria CLI installs the skills through Codex's plugin manager, copies the `maestria-reviewer.toml` profile to `$CODEX_HOME/agents/`, and adds the package's `codex.agents.md` as a marked orchestration block to `$CODEX_HOME/AGENTS.md` or `$CODEX_HOME/AGENTS.override.md`. It preserves unrelated instructions and does not write `config.toml`, register models, or add MCP servers. The plugin's [hooks](/agent-plugins/usage/#hooks) load from `hooks/codex.json` only after you review and trust them with `/hooks`, and again after each plugin update.
+The maestria CLI installs the skills through Codex's plugin manager, copies the `maestria-reviewer.toml` profile to `$CODEX_HOME/agents/`, and adds the package's `codex.agents.md` as a marked orchestration block to `$CODEX_HOME/AGENTS.md` or `$CODEX_HOME/AGENTS.override.md`. It preserves unrelated instructions and does not write `config.toml`, register models, or add MCP servers. The plugin's [hooks](/agent-plugins/usage/#hooks) load from `hooks/codex.json` only after you review and trust them with `/hooks`, and again after each plugin update. The CLI's staged copy leaves out the root `plugin.json` `$schema`: Codex loads no plugin hooks from a package that declares the Agent Plugins schema, so a marketplace-only install runs none.
 
 **Prerequisites.** Codex CLI with plugin and native custom-agent support (the inspected AgentPlugin loader is version `0.153.4`; other versions need rechecking), plus Node.js 22.12.0 or later and npm on `PATH`.
 

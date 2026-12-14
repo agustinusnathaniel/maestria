@@ -5,6 +5,7 @@ import nodePath from 'node:path';
 
 import { parseAgentFrontmatterModel, setAgentFrontmatterModel } from '@/lib/agent-frontmatter.js';
 import { installCodexManagedAgents, removeCodexManagedAgents } from '@/lib/codex-managed-agents.js';
+import { useCodexPluginManifest } from '@/lib/codex-manifest.js';
 import { cursorCliName } from '@/lib/cursor-cli.js';
 import { MAESTRIA_PLUGIN_PACKAGE } from '@/lib/package-constants.js';
 import {
@@ -172,6 +173,8 @@ const hostPluginInstalled = (command: 'claude' | 'codex'): Effect.Effect<boolean
   );
 
 interface NpmMarketplace {
+  /** Adjusts the staged plugin copy for this host before the marketplace is registered. */
+  readonly adapt?: (pluginDir: string) => Effect.Effect<void, CommandError>;
   readonly command: 'claude' | 'codex';
   readonly dir: string;
   readonly file: string;
@@ -197,6 +200,9 @@ const prepareNpmMarketplace = (marketplace: NpmMarketplace): Effect.Effect<void,
 
   return Effect.gen(function* prepareNpmMarketplaceEffect() {
     yield* installNpmTarball(marketplace.packageName, pluginDir);
+    if (marketplace.adapt !== undefined) {
+      yield* marketplace.adapt(pluginDir);
+    }
     yield* Effect.tryPromise({
       catch: (error) =>
         new CommandError({
@@ -236,6 +242,7 @@ const claudeMarketplace: NpmMarketplace = {
 };
 
 const codexMarketplace: NpmMarketplace = {
+  adapt: useCodexPluginManifest,
   command: 'codex',
   dir: CODEX_MARKETPLACE_DIR,
   file: '.agents/plugins/marketplace.json',

@@ -1,6 +1,5 @@
 // Host adapters for maestria's hook jobs: read each host's stdin payload and write its decision
 // format. `claude` covers Claude Code and ZCode, which share hooks/hooks.json and its output.
-import { execFileSync } from 'node:child_process';
 import { closeSync, openSync, readFileSync, readSync } from 'node:fs';
 import path from 'node:path';
 
@@ -68,29 +67,9 @@ export const shellCommand = (input) => {
 
 /**
  * @param {string} cwd - the session's project directory
- * @returns {{ currentBranch: (directory?: string) => string | undefined, readFile: (file: string) => string | undefined }} lookups for the git policy
+ * @returns {{ readFile: (file: string) => string | undefined }} lookups for the email scan
  */
 export const shellContext = (cwd) => ({
-  currentBranch: (directory) => {
-    /** @type {string | undefined} */
-    let branch;
-    try {
-      branch = nonEmpty(
-        execFileSync(
-          'git',
-          ['-C', path.resolve(cwd, directory ?? '.'), 'branch', '--show-current'],
-          {
-            encoding: 'utf-8',
-            stdio: ['ignore', 'pipe', 'ignore'],
-            timeout: 3000,
-          },
-        ).trim(),
-      );
-    } catch {
-      // Not a repository, or git is missing: the branch is unknown.
-    }
-    return branch;
-  },
   readFile: (file) => {
     /** @type {string | undefined} */
     let text;

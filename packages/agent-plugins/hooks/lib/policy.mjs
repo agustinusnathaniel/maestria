@@ -4,24 +4,9 @@ var ALLOW = {
 	reason: "",
 	verdict: "allow"
 };
-var RANK = {
-	allow: 0,
-	ask: 1,
-	block: 2
-};
-/** The strictest decision wins; the first reason at that level is kept. */
-var strictest = (decisions) => {
-	let worst = ALLOW;
-	for (const decision of decisions) if (RANK[decision.verdict] > RANK[worst.verdict]) worst = decision;
-	return worst;
-};
 var ask = (reason) => ({
 	reason,
 	verdict: "ask"
-});
-var block = (reason) => ({
-	reason,
-	verdict: "block"
 });
 // packages/shared/hook-policy/src/shell.ts
 var SEPARATORS = /* @__PURE__ */ new Set([
@@ -100,38 +85,7 @@ var program = (words) => {
 	return words.slice(start);
 };
 var basename = (file) => file.slice(file.lastIndexOf("/") + 1);
-/** Short flags in clusters such as `-an`; a flag in `valued` takes the rest of its cluster or the next word. */
-var shortFlags = (args, valued) => {
-	const flags = /* @__PURE__ */ new Set();
-	for (let index = 0; index < args.length; index += 1) {
-		const arg = args[index];
-		if (arg === "--") break;
-		if (arg.startsWith("-") && !arg.startsWith("--") && arg.length > 1) for (let position = 1; position < arg.length; position += 1) {
-			flags.add(arg[position]);
-			if (valued.includes(arg[position])) {
-				if (position === arg.length - 1) index += 1;
-				break;
-			}
-		}
-	}
-	return flags;
-};
 var hasLong = (args, ...names) => args.some((arg) => names.some((name) => arg === name || arg.startsWith(`${name}=`)));
-/** Positional arguments, skipping options and the values of options listed in `valued`. */
-var positionals = (args, valued) => {
-	const result = [];
-	for (let index = 0; index < args.length; index += 1) {
-		const arg = args[index];
-		if (arg === "--") {
-			result.push(...args.slice(index + 1));
-			break;
-		}
-		if (arg.startsWith("-")) {
-			if (valued.has(arg)) index += 1;
-		} else result.push(arg);
-	}
-	return result;
-};
 /** Index of the `)` that closes the `(` at `open`, skipping quoted text; the end when unclosed. */
 var closingParen = (text, open) => {
 	let depth = 0;
@@ -244,93 +198,6 @@ var commandTexts = (command) => {
 	const { nested, plain } = scanSubstitutions(text);
 	return [plain, ...[...nested, ...expanded.flatMap((body) => scanSubstitutions(body, true).nested)].flatMap(commandTexts)];
 };
-// packages/shared/hook-policy/src/git.ts
-/** Git options before the subcommand that take a separate value. */
-var GIT_VALUED_OPTIONS = /* @__PURE__ */ new Set([
-	"-C",
-	"-c",
-	"--config-env",
-	"--exec-path",
-	"--git-dir",
-	"--namespace",
-	"--super-prefix",
-	"--work-tree"
-]);
-var HOOKS_PATH_OVERRIDE = /^core\.hookspath=/iu;
-var parseGit = (words) => {
-	if (words.length === 0 || basename(words[0]) !== "git") return;
-	let directory;
-	let hooksPathOverride = false;
-	let index = 1;
-	while (index < words.length && words[index].startsWith("-")) if (words[index] === "--config-env") {
-		if (HOOKS_PATH_OVERRIDE.test(words[index + 1] ?? "")) hooksPathOverride = true;
-		index += 2;
-	} else if (words[index].startsWith("--config-env=")) {
-		if (HOOKS_PATH_OVERRIDE.test(words[index].slice(13))) hooksPathOverride = true;
-		index += 1;
-	} else if (GIT_VALUED_OPTIONS.has(words[index])) {
-		if (words[index] === "-C") directory = directory === void 0 ? words[index + 1] : `${directory}/${words[index + 1]}`;
-		if (words[index] === "-c" && HOOKS_PATH_OVERRIDE.test(words[index + 1] ?? "")) hooksPathOverride = true;
-		index += 2;
-	} else index += 1;
-	if (index >= words.length) return;
-	return {
-		args: words.slice(index + 1),
-		directory,
-		hooksPathOverride,
-		subcommand: words[index]
-	};
-};
-var PROTECTED_BRANCH = /^(?:main|develop|staging|release\/.+)$/u;
-var isProtected = (branch) => branch !== void 0 && PROTECTED_BRANCH.test(branch);
-var COMMIT_VALUED_SHORT = "mFCctS";
-var PUSH_VALUED = /* @__PURE__ */ new Set([
-	"-o",
-	"--push-option",
-	"--repo",
-	"--receive-pack",
-	"--exec"
-]);
-var branchName = (ref) => ref.replace(/^refs\/heads\//u, "");
-var skipsHooks = (bypass) => block(`${bypass} skips repository hooks; let the hooks run and fix what they report`);
-var classifyCommit = (git, context) => {
-	if (hasLong(git.args, "--no-verify") || shortFlags(git.args, COMMIT_VALUED_SHORT).has("n")) return skipsHooks("git commit --no-verify");
-	if (git.hooksPathOverride) return skipsHooks("git -c core.hooksPath=... commit");
-	const branch = context.currentBranch(git.directory);
-	return isProtected(branch) ? ask(`git commit on the protected branch ${branch}; create a feature branch first`) : ALLOW;
-};
-var classifyPush = (git, context) => {
-	if (hasLong(git.args, "--no-verify")) return skipsHooks("git push --no-verify");
-	if (git.hooksPathOverride) return skipsHooks("git -c core.hooksPath=... push");
-	const [, ...refspecs] = positionals(git.args, PUSH_VALUED);
-	const decisions = [];
-	if (hasLong(git.args, "--force", "--force-with-lease", "--force-if-includes", "--mirror") || shortFlags(git.args, "o").has("f") || refspecs.some((refspec) => refspec.startsWith("+"))) decisions.push(ask("git push rewrites remote history (force push)"));
-	if (hasLong(git.args, "--all", "--branches", "--mirror")) decisions.push(ask("git push of every branch includes protected branches"));
-	const protectedTarget = (refspecs.length > 0 ? refspecs.map((refspec) => branchName(refspec.replace(/^\+/u, "").split(":").at(-1) ?? "")) : [context.currentBranch(git.directory)]).find(isProtected);
-	if (protectedTarget !== void 0) decisions.push(ask(`git push to the protected branch ${protectedTarget}`));
-	return strictest(decisions);
-};
-var classifyGit = (git, context) => {
-	switch (git.subcommand) {
-		case "commit": return classifyCommit(git, context);
-		case "push": return classifyPush(git, context);
-		case "reset": return hasLong(git.args, "--hard") ? ask("git reset --hard discards uncommitted and committed work") : ALLOW;
-		case "clean": return hasLong(git.args, "--force") || shortFlags(git.args, "e").has("f") ? ask("git clean -f deletes untracked files") : ALLOW;
-		case "checkout": return git.args.includes("--") && git.args.indexOf("--") < git.args.length - 1 ? ask("git checkout -- <path> discards uncommitted changes to those paths") : ALLOW;
-		case "restore": {
-			const staged = hasLong(git.args, "--staged") || shortFlags(git.args, "s").has("S");
-			const worktree = hasLong(git.args, "--worktree") || shortFlags(git.args, "s").has("W");
-			return staged && !worktree ? ALLOW : ask("git restore <path> discards uncommitted changes to those paths");
-		}
-		case "stash": return git.args[0] === "drop" ? ask("git stash drop deletes a stash entry") : ALLOW;
-		default: return ALLOW;
-	}
-};
-/** Git safety for one shell command line: blocks hook bypasses, asks before risky history edits. */
-var classifyGitSafety = (command, context) => strictest(splitCommands(command).map((words) => {
-	const git = parseGit(program(words));
-	return git === void 0 ? ALLOW : classifyGit(git, context);
-}));
 // packages/shared/hook-policy/src/env.ts
 var SHELL_KEYWORDS = /* @__PURE__ */ new Set([
 	"!",
@@ -549,6 +416,29 @@ var classifyEnvDump = (command) => {
 	}
 	return ALLOW;
 };
+// packages/shared/hook-policy/src/git.ts
+/** Git options before the subcommand that take a separate value. */
+var GIT_VALUED_OPTIONS = /* @__PURE__ */ new Set([
+	"-C",
+	"-c",
+	"--config-env",
+	"--exec-path",
+	"--git-dir",
+	"--namespace",
+	"--super-prefix",
+	"--work-tree"
+]);
+/** The subcommand and its arguments of a `git` invocation, skipping global options. */
+var parseGit = (words) => {
+	if (words.length === 0 || basename(words[0]) !== "git") return;
+	let index = 1;
+	while (index < words.length && words[index].startsWith("-")) index += GIT_VALUED_OPTIONS.has(words[index]) ? 2 : 1;
+	if (index >= words.length) return;
+	return {
+		args: words.slice(index + 1),
+		subcommand: words[index]
+	};
+};
 // packages/shared/hook-policy/src/email.ts
 var EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/gu;
 var NOREPLY = /(?:^no-?reply@|@users\.noreply\.github\.com$)/iu;
@@ -666,4 +556,4 @@ var classifyGeneratedEdit = (files, readHead) => {
 	}
 	return ALLOW;
 };
-export { ALLOW, PROTECTED_BRANCH, classifyEmailScan, classifyEnvDump, classifyGeneratedEdit, classifyGitSafety, editTargets, findEmails, generatedMarker, maskEmail, outgoingText, splitCommands, strictest };
+export { ALLOW, classifyEmailScan, classifyEnvDump, classifyGeneratedEdit, editTargets, findEmails, generatedMarker, maskEmail, outgoingText, splitCommands };

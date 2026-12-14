@@ -31,12 +31,6 @@
     {
       "event": "PreToolUse",
       "matcher": "Bash",
-      "command": "node ./hooks/git-safety.mjs kimi",
-      "timeout": 10
-    },
-    {
-      "event": "PreToolUse",
-      "matcher": "Bash",
       "command": "node ./hooks/email-scan.mjs kimi",
       "timeout": 10
     },

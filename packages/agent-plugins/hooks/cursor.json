@@ -9,10 +9,6 @@
     ],
     "beforeShellExecution": [
       {
-        "command": "node ./hooks/git-safety.mjs cursor",
-        "timeout": 10
-      },
-      {
         "command": "node ./hooks/email-scan.mjs cursor",
         "timeout": 10
       },

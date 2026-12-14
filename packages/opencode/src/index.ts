@@ -69,13 +69,7 @@ export default Plugin.define({
       });
 
       yield* registerSessionHooks(ctx, bundle, disabledKeywords);
-      // The global project reports `/`; the session directory is then the repository.
-      yield* registerShellGuard(
-        ctx,
-        ctx.location.project.directory === '/'
-          ? ctx.location.directory
-          : ctx.location.project.directory,
-      );
+      yield* registerShellGuard(ctx);
     }),
   id: 'maestria',
 });

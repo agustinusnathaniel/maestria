@@ -170,6 +170,7 @@ describe('published consolidated plugin', () => {
       ]) {
         expect(entries).toContain(`package/${hookFile}`);
       }
+      expect(entries).toContain('package/hooks/lib/hosts.mjs');
       expect(entries).toContain('package/hooks/lib/policy.mjs');
       expect(packageManifest.private).toBe(false);
       expect(packageManifest.publishConfig).toEqual({ access: 'public', provenance: true });
