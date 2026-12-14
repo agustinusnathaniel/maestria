@@ -48,7 +48,10 @@ const packageFixture = (destination: string): string => {
     path.join(repoRoot, 'pnpm-workspace.yaml'),
     path.join(destination, 'pnpm-workspace.yaml'),
   );
-  const fixtureRoot = path.join(destination, 'source-package');
+  // The workspace globs only cover packages/*, so the fixture must live under
+  // packages/ for catalog: specs to resolve during pnpm pack.
+  const fixtureRoot = path.join(destination, 'packages', 'source-package');
+  fs.mkdirSync(fixtureRoot, { recursive: true });
   fs.cpSync(packageRoot, fixtureRoot, {
     filter: (source) => !source.split(path.sep).includes('node_modules'),
     recursive: true,
