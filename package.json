@@ -52,12 +52,12 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^24.24.0",
+      "version": "^26.15.0",
       "onFail": "download"
     }
   },
   "engines": {
-    "node": ">=24.22.x"
+    "node": ">=26.15.x"
   },
-  "packageManager": "pnpm@12.4.1"
+  "packageManager": "pnpm@12.29.0"
 }
