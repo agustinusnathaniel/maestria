@@ -1,4 +1,5 @@
-// Generated agent, command, rule, and skill files for the OpenCode and Pi runtime adapters.
+// Generated agent, command, prompt, rule, and skill files for the OpenCode, Pi, and DeepSeek Harness
+// runtime adapters.
 import { opencodeAgents } from '../packages/opencode/generation/agents.js';
 import {
   extractSection,
@@ -10,7 +11,9 @@ export const NATIVE_NOTICE =
   '<!-- Auto-generated from @maestria/core. Do not edit directly.\n     Edit the canonical file at packages/core/agent-directives/ instead. -->';
 
 export interface NativeInputs {
-  readonly modes: Record<string, { source: string }>;
+  readonly contexts: Record<string, string>;
+  readonly modes: Record<string, { metadata: Record<string, unknown>; source: string }>;
+  readonly roleRules: Record<string, string>;
   readonly roleSkills: Record<string, string>;
   readonly roles: Record<string, string>;
   readonly rules: string;
@@ -108,10 +111,49 @@ const piFiles = (input: NativeInputs, roles: readonly string[]): Map<string, str
   return files;
 };
 
+// DeepSeek Harness delegates through tools, so canonical `@name` mentions become `maestria_name`,
+// the preset's delegation tool. Its Cordis plugins read `prompts/`; its presets mount `skills/`.
+const deepseekFiles = (input: NativeInputs, roles: readonly string[]): Map<string, string> => {
+  const dsh = (source: string): string => {
+    let text = stripFrontmatter(source);
+    for (const role of roles) {
+      text = text.replaceAll(`@${role}`, `maestria_${role}`);
+    }
+    return text;
+  };
+  const files = new Map<string, string>([
+    [
+      'prompts/main-loop.md',
+      // The host note maps `@reviewer` to its tool, so it is appended after the rewrite.
+      generated(`${dsh(input.roles['main-loop'])}\n\n${input.contexts.deepseek}`),
+    ],
+    ['prompts/rules.md', generated(dsh(input.rules))],
+    [
+      'prompts/reviewer.md',
+      generated(dsh(`${input.roles.reviewer}\n\n${input.roleSkills.reviewer}`)),
+    ],
+    ['prompts/reviewer-rules.md', generated(dsh(input.roleRules.reviewer))],
+  ]);
+  for (const [mode, { metadata, source }] of Object.entries(input.modes)) {
+    files.set(
+      `skills/${mode}/SKILL.md`,
+      generated(
+        dsh(source),
+        serializeFrontmatter({
+          description: `${String(metadata.description)}. Load when a message starts with the ${mode} keyword.`,
+          name: mode,
+        }),
+      ),
+    );
+  }
+  return files;
+};
+
 export const nativeAdapterOutputs = (
   input: NativeInputs,
   roles: readonly string[],
 ): Record<string, Map<string, string>> => ({
+  'packages/deepseek': deepseekFiles(input, roles),
   'packages/opencode': opencodeFiles(input),
   'packages/pi': piFiles(input, roles),
 });

@@ -24,7 +24,7 @@ const ROLE_SKILLS: Record<string, readonly string[]> = {
 };
 const MODES = ['fein', 'sonar', 'blitz'] as const;
 // Hosts whose canonical integration note is composed into a shipped rule, context, or profile.
-const HOSTS = ['claude-code', 'codex', 'cursor', 'devin', 'hermes', 'kimi-code', 'omp'];
+const HOSTS = ['claude-code', 'codex', 'cursor', 'deepseek', 'devin', 'hermes', 'kimi-code', 'omp'];
 export const GENERATED_NOTICE =
   '<!-- Generated from packages/core/agent-directives by scripts/sync-consolidated-plugin.ts. Do not edit directly. -->';
 export const TOML_NOTICE = '# Generated from canonical core directives.';
@@ -136,6 +136,9 @@ const integrationDisplayName = (host: string): string => {
   }
   if (host === 'omp') {
     return 'OMP';
+  }
+  if (host === 'deepseek') {
+    return 'DeepSeek Harness';
   }
   if (host === 'kimi-code') {
     return 'Kimi Code';

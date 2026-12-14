@@ -1,0 +1,36 @@
+---
+description: Trace a bug, regression, failure, or crash to an evidence-backed root cause, then fix it or hand off the diagnosis. Use when the cause is unknown or disputed, when repeated fixes have not held, or when auditing where the same defect recurs.
+name: diagnose
+---
+
+<!-- Bundled from packages/core/agent-directives/skills/diagnose/SKILL.md by scripts/sync-bundled-skills.ts. Do not edit directly. -->
+
+# Diagnose
+
+Start from the observed failure and run the next check that distinguishes the plausible causes; skip any section below that cannot tell them apart. Stop investigating once evidence supports the root cause and the affected contract. A read-only assignment, or a host that does not permit edits, ends with the diagnosis and recommended repair for the implementer; otherwise continue through the fix and its verification.
+
+## Reproduce at the source
+
+Map the error to its source file, line, and function, not dist or minified output; search unique strings when a stack trace is minified. Before patching, reproduce it with the cheapest failing check at the smallest boundary and record the exact command, input, and output. When it does not reproduce, report the evidence and what would reproduce it instead of patching on a guess; a defensive fix the user still wants is labeled unverified.
+
+## Rule out the environment
+
+When symptoms suggest configuration or runtime differences, check recent dependency manifest and lockfile changes, `.env` against `.env.example` (variable names only), runtime and package-manager versions, and working-directory assumptions. Record what you ruled out.
+
+## Read the history
+
+To locate a regression, `git blame` the line and read the commit and its diff. An old line alone does not date the failure; report the uncertainty when history cannot establish the trigger.
+
+## Measure the blast radius
+
+For every fix or audit, search for the same cause elsewhere (copied code, sibling handlers, the same misuse) and report each site as safe or unsafe with evidence, how real the risk is (happening, real but unobserved, edge case, known and accepted, needs a check), and what to do (fix now, fix when touching, ask first, skip, already in progress). The report and PR body state "Similar occurrences: N, fixed in <where>" or "none found, searched <what>".
+
+## Fix the root cause
+
+Fix the cause, not the symptom, with the smallest correct repair rather than the fewest lines. When two fixes fail on the same premise, stop fixing: write the premise down and run one check that would differ if it were false. Fix a repeated mistake at the most durable level (type, lint, test), prose last.
+
+**!!! Never present broken code:** re-run the reproduction to confirm the fix and keep it as a regression test unless an existing test already pins the behavior, and run the existing tests.
+
+## Report
+
+State what was investigated and ruled out, the root cause with its evidence, the fix or recommended repair, verification, prevention, and assumptions tagged `[verified]` or `[inferred]`.
