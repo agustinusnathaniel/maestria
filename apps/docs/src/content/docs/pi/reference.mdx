@@ -19,7 +19,7 @@ The modes are defined by ModeKeyword in `packages/shared/mode/src/index.ts`. A m
 
 ## Reviewer Dispatch
 
-The main loop investigates, designs, and implements each outcome itself; its `maestria_subagent` tool dispatches only the reviewer, for independent blind review, through `@gotgenes/pi-subagents`; without that extension, dispatch reports that it is unavailable. The main loop loads `diagnose` for a bug, regression, failure, or crash with an unknown cause, implements the fix, and sends meaningful changes to the reviewer for validation.
+The main loop investigates, designs, and implements each outcome itself; its `maestria_subagent` tool dispatches only the reviewer, for independent blind review, through `@gotgenes/pi-subagents`; without that extension, dispatch reports that it is unavailable. maestria does not restrict `@gotgenes/pi-subagents`' own `subagent` tool outside the research-only mode, so other agents stay available when you ask for them. A child session that `@gotgenes/pi-subagents` starts (its prompt carries an `<active_agent name="…"/>` line) gets the global rules without the main loop or the active mode, so delivery stays with the parent session. The main loop loads `diagnose` for a bug, regression, failure, or crash with an unknown cause, implements the fix, and sends meaningful changes to the reviewer for validation.
 
 ```json
 {
