@@ -1,14 +1,10 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import type { ModeKeyword } from '@maestria/shared-mode';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import type { Mock } from 'vite-plus/test';
 
 import { createInitialState } from '@/state.js';
-import { createUserBashGuard, DANGEROUS_PATTERNS, installToolInterceptors } from '@/tools.js';
-import type { ToolApi, ToolCallContext, ToolCallHandler, ToolCallResult } from '@/tools.js';
+import { DANGEROUS_PATTERNS, installToolInterceptors } from '@/tools.js';
+import type { ToolApi, ToolCallHandler, ToolCallResult } from '@/tools.js';
 
 interface MockPi {
   appendEntry: ReturnType<typeof vi.fn<ToolApi['appendEntry']>>;
@@ -369,57 +365,22 @@ describe('installToolInterceptors', () => {
   });
 });
 
-describe('shell safety guard', () => {
-  let repo = '';
-  beforeAll(() => {
-    repo = mkdtempSync(path.join(tmpdir(), 'maestria-pi-git-'));
-    execFileSync('git', ['init', '-q', '-b', 'main', repo]);
-  });
-  afterAll(() => {
-    rmSync(repo, { force: true, recursive: true });
-  });
-
-  const run = async (command: string, ctx: ToolCallContext) => {
+describe('shell permissions', () => {
+  it('leaves git and environment commands to the host without asking', async () => {
     const pi = createMockPi();
     install(pi, createInitialState());
-    return await getHandler(pi)({ input: { command }, toolName: 'bash' }, { cwd: repo, ...ctx });
-  };
-
-  it('blocks a hook bypass without asking', async () => {
-    const confirm = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
-    const result = await run('git commit --no-verify -m x', { hasUI: true, ui: { confirm } });
-    expect(getBlockedResult(result).reason).toContain('--no-verify skips repository hooks');
+    expect(pi.on.mock.calls.map(([event]: unknown[]) => event)).toEqual(['tool_call']);
+    const confirm = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
+    const results = await Promise.all(
+      ['git push --force', 'git reset --hard', 'printenv'].map(
+        async (command) =>
+          await getHandler(pi)(
+            { input: { command }, toolName: 'bash' },
+            { hasUI: true, ui: { confirm } },
+          ),
+      ),
+    );
+    expect(results).toEqual([undefined, undefined, undefined]);
     expect(confirm).not.toHaveBeenCalled();
-  });
-
-  it('asks before a commit on the protected session branch, and honors the answer', async () => {
-    const approve = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
-    expect(await run('git commit -m x', { hasUI: true, ui: { confirm: approve } })).toBeUndefined();
-    expect(approve).toHaveBeenCalledOnce();
-    const decline = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
-    const declined = await run('git commit -m x', { hasUI: true, ui: { confirm: decline } });
-    expect(getBlockedResult(declined).reason).toContain('protected branch main');
-  });
-
-  it('blocks with an approval message when the session has no UI', async () => {
-    const result = await run('git push --force', { hasUI: false });
-    expect(getBlockedResult(result).reason).toContain("needs the user's explicit approval");
-  });
-
-  it('asks before a whole-environment dump, in tool calls and user commands', async () => {
-    const decline = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
-    const declined = await run('printenv', { hasUI: true, ui: { confirm: decline } });
-    expect(getBlockedResult(declined).reason).toContain('printenv NAME');
-    expect(await run('printenv HOME', { hasUI: false })).toBeUndefined();
-    const blocked = await createUserBashGuard()({ command: 'env', cwd: repo }, { hasUI: false });
-    expect(JSON.stringify(blocked)).toContain('prints the whole environment');
-  });
-
-  it('guards the user own shell commands, returning the reason instead of running', async () => {
-    const guard = createUserBashGuard();
-    expect(await guard({ command: 'git status', cwd: repo }, {})).toBeUndefined();
-    const blocked = await guard({ command: 'git reset --hard', cwd: repo }, { hasUI: false });
-    expect(blocked).toMatchObject({ result: { exitCode: 1 } });
-    expect(JSON.stringify(blocked)).toContain('git reset --hard discards');
   });
 });

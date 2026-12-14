@@ -25,7 +25,6 @@ export default defineConfig({
         'packages/agent-plugins/devin/**',
         'packages/agent-plugins/hermes.context.md',
         'packages/agent-plugins/hooks/context/**',
-        'packages/agent-plugins/hooks/lib/policy.mjs',
         'packages/agent-plugins/kimi.system-prompt.md',
         // Generated skill copies; the canonical core skills stay formatted.
         'packages/*/skills/**',
@@ -64,13 +63,7 @@ export default defineConfig({
     // Ultracite oxlint/core preset as base - composed in the authoritative Vite+ config.
     // Spread first so repo rules win. No standalone oxlint.config.ts.
     ...oxlintPreset,
-    ignorePatterns: [
-      ...new Set([
-        ...(oxlintPreset.ignorePatterns ?? []),
-        'dist/**',
-        'packages/agent-plugins/hooks/lib/policy.mjs',
-      ]),
-    ],
+    ignorePatterns: [...new Set([...(oxlintPreset.ignorePatterns ?? []), 'dist/**'])],
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     options: { typeAware: true, typeCheck: true },
     overrides: [...(oxlintPreset.overrides ?? []), testOverrides],
@@ -103,7 +96,6 @@ export default defineConfig({
         command: [
           'vp run lint',
           'vp run test-sync-plugin-versions',
-          'vp run test-sync-hook-policy',
           'vp run test',
           'vp run check-manifest-versions',
         ],
@@ -120,12 +112,7 @@ export default defineConfig({
       'ci-test': {
         cache: false,
         command: 'vp run test',
-        dependsOn: [
-          'build:ci',
-          'test-sync-plugin-versions',
-          'test-sync-hook-policy',
-          'check-manifest-versions',
-        ],
+        dependsOn: ['build:ci', 'test-sync-plugin-versions', 'check-manifest-versions'],
       },
     },
   },

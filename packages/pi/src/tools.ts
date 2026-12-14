@@ -1,7 +1,4 @@
-import type { ExtensionAPI, UserBashEventResult } from '@earendil-works/pi-coding-agent';
-import { classifyEnvDump, classifyGitSafety, strictest } from '@maestria/shared-hook-policy';
-import { execFileSync } from 'node:child_process';
-import path from 'node:path';
+import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 
 import { isReadOnlyBashCommand } from '@/bash-policy.js';
 import { persistState, recordFileModified, recordFileRead } from '@/state.js';
@@ -47,7 +44,6 @@ export interface ToolCallEventLike {
 }
 
 export interface ToolCallContext {
-  cwd?: string;
   hasUI?: boolean;
   ui?: { confirm: (title: string, msg: string) => Promise<boolean> };
 }
@@ -68,21 +64,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const inputField = (event: ToolCallEventLike, key: string): string => {
   const value = isRecord(event.input) ? event.input[key] : undefined;
   return typeof value === 'string' ? value : '';
-};
-
-/** Current branch of the repository at `directory` under `cwd`, or undefined outside one. */
-export const currentBranch = (cwd: string | undefined, directory?: string): string | undefined => {
-  let branch: string | undefined;
-  try {
-    branch = execFileSync(
-      'git',
-      ['-C', path.resolve(cwd ?? process.cwd(), directory ?? '.'), 'branch', '--show-current'],
-      { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 },
-    ).trim();
-  } catch {
-    // Not a repository, or git is missing: the branch is unknown.
-  }
-  return branch === '' ? undefined : branch;
 };
 
 const checkSonarBlock = (
@@ -119,40 +100,6 @@ const checkDangerousPattern = async (
   return { block: true, reason: `Command matches dangerous pattern: ${matched}` };
 };
 
-/**
- * Shell safety from the shared hook policy: hook bypasses are blocked, and risky history edits
- * and whole-environment dumps need the user's confirmation, which a session without a UI cannot
- * give.
- */
-export const checkShellSafety = async (
-  command: string,
-  ctx: ToolCallContext,
-): Promise<ToolCallResult | undefined> => {
-  const decision = strictest([
-    classifyGitSafety(command, {
-      currentBranch: (directory) => currentBranch(ctx.cwd, directory),
-    }),
-    classifyEnvDump(command),
-  ]);
-  if (decision.verdict === 'allow') {
-    return undefined;
-  }
-  const reason = `maestria: ${decision.reason}.`;
-  if (decision.verdict === 'ask' && ctx.hasUI === true && ctx.ui !== undefined) {
-    if (await ctx.ui.confirm('Confirm shell command', `${reason}\n\n${command}\n\nProceed?`)) {
-      return undefined;
-    }
-    return { block: true, reason: `${reason} The user declined.` };
-  }
-  return {
-    block: true,
-    reason:
-      decision.verdict === 'ask'
-        ? `${reason} It needs the user's explicit approval and this session cannot ask for it: stop, ask the user, and continue only if they approve.`
-        : reason,
-  };
-};
-
 const trackFileAccess = (state: MaestriaState, event: ToolCallEventLike): boolean => {
   const filePath = inputField(event, 'path');
   if (filePath === '') {
@@ -168,22 +115,6 @@ const trackFileAccess = (state: MaestriaState, event: ToolCallEventLike): boolea
   }
   return false;
 };
-
-/**
- * Shell safety for the user's own `!cmd` and `!!cmd` shell commands, which bypass `tool_call`.
- * A blocked command returns its reason as the result instead of running.
- */
-export const createUserBashGuard =
-  () =>
-  async (
-    event: { command: string; cwd: string },
-    ctx: ToolCallContext,
-  ): Promise<UserBashEventResult | undefined> => {
-    const blocked = await checkShellSafety(event.command, { ...ctx, cwd: event.cwd });
-    return blocked === undefined
-      ? undefined
-      : { result: { cancelled: false, exitCode: 1, output: blocked.reason, truncated: false } };
-  };
 
 const createToolCallHandler =
   (pi: ToolApi, state: MaestriaState): ToolCallHandler =>
@@ -204,8 +135,7 @@ const createToolCallHandler =
       };
     }
     if (command !== '') {
-      const blocked =
-        (await checkDangerousPattern(command, ctx)) ?? (await checkShellSafety(command, ctx));
+      const blocked = await checkDangerousPattern(command, ctx);
       if (blocked !== undefined) {
         return blocked;
       }
@@ -219,7 +149,7 @@ const createToolCallHandler =
 /**
  * Registers the only maestria layer in this Pi extension that observes a
  * `tool_call`, so it carries the interceptor half of the enforcement boundary:
- * the review-mode and sonar blocks here, and the git-safety guard. The other
+ * the review-mode, sonar, and dangerous-pattern blocks here. The other
  * half is review-mode narrowing of the host tool list, applied in
  * `commands.ts` and restored by `review.ts`. Narrowing can only
  * withhold tools the host already exposes, and neither half reaches a call the
@@ -231,5 +161,4 @@ const createToolCallHandler =
  */
 export const installToolInterceptors = (pi: ToolApi, state: MaestriaState): void => {
   pi.on('tool_call', createToolCallHandler(pi, state));
-  pi.on('user_bash', createUserBashGuard());
 };

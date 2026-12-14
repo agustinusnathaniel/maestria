@@ -17,7 +17,7 @@ import { sendJson, sendMessage, sendText } from './claude-skill-preload-protocol
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 const packageRoot = path.join(repoRoot, 'packages/agent-plugins');
 const timeoutMs = 30_000;
-const blockedCommand = 'git commit --no-verify -m probe';
+const probeCommand = 'git commit --no-verify -m probe';
 
 interface Evidence {
   checks: Record<string, boolean>;
@@ -30,7 +30,7 @@ interface Evidence {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Text of every tool_result block in a request, where the hook's reason surfaces. */
+/** Text of every tool_result block in a request, where a hook's reason would surface. */
 const toolResults = (body: Record<string, unknown>): string[] =>
   (Array.isArray(body.messages) ? body.messages : []).flatMap((message: unknown) =>
     isRecord(message) && Array.isArray(message.content)
@@ -71,7 +71,7 @@ const startFixture = async (bodies: string[]) => {
       sendMessage(
         response,
         requestBody,
-        { id: 'toolu_probe', input: { command: blockedCommand }, name: 'Bash', type: 'tool_use' },
+        { id: 'toolu_probe', input: { command: probeCommand }, name: 'Bash', type: 'tool_use' },
         'tool_use',
         `msg_${bodies.length}`,
       );
@@ -97,9 +97,8 @@ const summarize = (bodies: string[], cliVersion: string): Evidence => {
       all.includes('## Routing') && all.includes('Claude Code and ZCode Integration'),
     coreRulesInjected:
       all.includes('## Universal Floors') && all.includes('## Precedence and Shipping'),
-    gitHookBlockedNoVerify: toolResult.includes(
-      'maestria: git commit --no-verify skips repository hooks',
-    ),
+    // maestria leaves approval to the host: the allowed probe runs with no maestria gate.
+    toolCallUngated: toolResult !== '' && !toolResult.includes('maestria:'),
     projectCustomizationInjected: all.includes('PROBE-WORKFLOW-MARKER'),
   };
   return {

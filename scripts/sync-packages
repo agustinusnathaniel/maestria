@@ -14,7 +14,7 @@ cd "$ROOT"
 pnpm exec tsx scripts/sync-consolidated-plugin.ts --preflight
 
 HAD_ERROR=0
-for script in sync-consolidated-plugin sync-bundled-skills sync-hook-policy; do
+for script in sync-consolidated-plugin sync-bundled-skills; do
   pnpm exec tsx "scripts/$script.ts" "$MODE" || HAD_ERROR=1
 done
 
