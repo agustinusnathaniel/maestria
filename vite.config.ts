@@ -35,7 +35,6 @@ export default defineConfig({
       ]),
     ],
     overrides: [
-      ...(oxfmtPreset.overrides ?? []),
       {
         files: ['packages/core/**/*.md'],
         options: {
