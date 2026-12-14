@@ -121,7 +121,7 @@ describe('Codex native agent files', () => {
       '  """,',
       '  ["nested"], # comment with triple quotes: """',
       ']',
-      'label = "literal # hash with \\\" quote"',
+      'label = "literal # hash with \\" quote"',
       'model = "real/#model" # retain this comment',
       '',
       '[[tools]]',
