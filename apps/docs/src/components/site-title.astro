@@ -1,0 +1,46 @@
+---
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+---
+<SiteTitle />
+<nav aria-label="Main" class="print:hidden">
+  <a href="/cli/getting-started/">Docs</a>
+  <a href="/core/how-it-works/">How it works</a>
+  <a href={Astro.url.pathname === '/' ? '#adapters' : '/#adapters'}>Integrations</a>
+</nav>
+<style>
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-inline-start: 3rem;
+    font-size: 0.9375rem;
+    font-weight: 510;
+    white-space: nowrap;
+  }
+  a {
+    color: var(--home-text);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--home-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (width < 62rem) {
+    nav {
+      gap: 1.25rem;
+      margin-inline-start: 1.5rem;
+    }
+  }
+  @media (width < 50rem) {
+    a:not(:first-child),
+    :global([data-has-sidebar]) nav {
+      display: none;
+    }
+  }
+  @media (width < 24rem) {
+    nav {
+      margin-inline-start: 0.75rem;
+    }
+  }
+</style>

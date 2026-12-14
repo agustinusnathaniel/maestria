@@ -15,11 +15,11 @@ This page describes the `@maestria/pi` runtime extension. The Oh My Pi integrati
 | `/sonar` | Research-only route that stops before implementation; change no files and dispatch no subagents |
 | `/blitz` | Fast path that skips optional `recon` and `architecture-plan` loads while preserving required safeguards and review |
 
-The modes are defined by ModeKeyword in `packages/shared/pi/src/state-core.ts`. A mode keyword anywhere in a message, outside code, sets the mode and applies it to that message; when several appear, the most restrictive wins (full-method over research-only over fast). A slash command sets the mode without a task. Either way the mode stays active for the session until another mode is set or you run `/mode-clear`.
+The modes are defined by ModeKeyword in `packages/shared/mode/src/index.ts`. A mode keyword anywhere in a message, outside code, sets the mode and applies it to that message; when several appear, the most restrictive wins (full-method over research-only over fast). A slash command sets the mode without a task. Either way the mode stays active for the session until another mode is set or you run `/mode-clear`.
 
 ## Reviewer Dispatch
 
-The main loop investigates, designs, and implements each outcome itself; its `maestria_subagent` tool dispatches only the reviewer, for independent blind review, through `@gotgenes/pi-subagents`; without that extension, dispatch reports that it is unavailable. The main loop loads `diagnose` for a bug, regression, failure, or crash with an unknown cause, implements the fix, and sends meaningful changes to the reviewer for validation.
+The main loop investigates, designs, and implements each outcome itself; its `maestria_subagent` tool dispatches only the reviewer, for independent blind review, through `@gotgenes/pi-subagents`; without that extension, dispatch reports that it is unavailable. maestria does not restrict `@gotgenes/pi-subagents`' own `subagent` tool outside the research-only mode, so other agents stay available when you ask for them. A child session that `@gotgenes/pi-subagents` starts (its prompt carries an `<active_agent name="…"/>` line) gets the global rules without the main loop or the active mode, so delivery stays with the parent session. The main loop loads `diagnose` for a bug, regression, failure, or crash with an unknown cause, implements the fix, and sends meaningful changes to the reviewer for validation.
 
 ```json
 {

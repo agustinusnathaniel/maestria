@@ -25,6 +25,8 @@ Treat the tested unit or stack as a black box: pass inputs through its public bo
 
 Tautological and change-detector tests are harmful. They add maintenance cost without protecting the behavior that matters.
 
+Three related approaches were considered and rejected. Unit tests for every component, or a coverage target, reward implementation-shaped checks. Requiring E2E for every task ignores that simple deterministic work needs only a proportionate check. Pinning exact directive wording or heading order breaks on harmless edits and cannot prove model behavior: `scripts/check-sync` covers generated projections, and [directive change review](directive-change-review.md) covers model behavior.
+
 ## Select tests before implementation
 
 Before writing production code:
@@ -75,6 +77,10 @@ Prefer testing through real lightweight boundaries, small explicit fakes for inj
 Use the cheapest verification that gives meaningful confidence after the behavior test has been selected. Lint, typecheck, build, sync, and existing package checks remain required verification gates for the affected repository. They do not replace the pre-code selection of behavior tests, and they do not justify adding unit tests after code.
 
 Every asynchronous operation started by a test must have an awaitable completion boundary. Avoid fire-and-forget work whose assertions race against unfinished work.
+
+## Tests that run in pull requests
+
+Pull request CI runs only the test files its diff can reach through imports (`vp test --changed` against the base). Main runs every test. A test that reads a file without importing it, or runs a script as a process, is invisible to that selection, so add the file or its directory to `tooling/test/force-rerun-triggers.ts`: a change to it then runs every test. Files that are not JS or TS modules already count. A new package's `vite.config.ts` must pass that list as `test.forceRerunTriggers`.
 
 ## Test structure
 

@@ -13,6 +13,7 @@
     "build:ci": "vp run --filter './packages/*' --filter ./apps/maestria-cli build",
     "test": "vp run -r test",
     "test-sync-plugin-versions": "vp test run scripts/sync-plugin-versions.test.ts",
+    "test-sync-hook-policy": "vp test run scripts/sync-hook-policy.test.ts",
     "changeset": "changeset",
     "version-packages": "changeset version && tsx scripts/sync-plugin-versions.ts",
     "release": "changeset publish",
@@ -30,6 +31,7 @@
     "contributors:add": "all-contributors add",
     "contributors:generate": "all-contributors generate",
     "contributors:check": "all-contributors check",
+    "e2e:claude-subagent": "node --experimental-strip-types scripts/e2e/claude-skill-preload.ts --out artifacts/claude-skill-preload-evidence.json",
     "e2e:claude-hooks": "node --experimental-strip-types scripts/e2e/claude-hooks.ts --out artifacts/claude-hooks-evidence.json",
     "e2e:fail-closed": "node --experimental-strip-types scripts/e2e/fail-closed-evidence.ts --out artifacts/fail-closed-evidence.json",
     "e2e:deepseek": "tsx scripts/e2e/deepseek-evidence.ts --out artifacts/deepseek-evidence.json",
@@ -43,15 +45,15 @@
     "@types/node": "catalog:",
     "all-contributors-cli": "catalog:",
     "jsonc-parser": "catalog:",
-    "tsx": "4.23.13",
+    "tsx": "catalog:",
     "ultracite": "catalog:",
     "vite-plus": "catalog:",
-    "yaml": "^2.9.0"
+    "yaml": "catalog:"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^24.22.1",
+      "version": "^24.23.0",
       "onFail": "download"
     }
   },

@@ -1,6 +1,7 @@
 import type {
   BeforeAgentStartEvent,
   BeforeAgentStartEventResult,
+  Skill,
 } from '@earendil-works/pi-coding-agent';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,8 +9,8 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createModePromptHandler } from '@/rules.js';
-import type { ProjectConfigFs } from '@maestria/shared-pi/project-config';
-import { createInitialState } from '@maestria/shared-pi/state-core';
+import type { ProjectConfigFs } from '@maestria/shared-project-config';
+import { createInitialState } from '@/state.js';
 
 const getSystemPrompt = (result: BeforeAgentStartEventResult): string => {
   if (result.systemPrompt === undefined) {
@@ -22,6 +23,10 @@ const brokenCore = (): string => {
   throw new Error('missing skill');
 };
 
+const throwingNotify = (): void => {
+  throw new Error('UI closed');
+};
+
 const makeTempRoot = (): string => mkdtempSync(path.join(tmpdir(), 'maestria-pi-rules-'));
 
 const writeProjectFile = (root: string, rel: string, content: string): void => {
@@ -31,16 +36,18 @@ const writeProjectFile = (root: string, rel: string, content: string): void => {
 };
 
 const baseEvent: BeforeAgentStartEvent = {
+  messageType: 'user',
   prompt: 'build the feature',
   systemPrompt: 'You are an AI assistant.',
   systemPromptOptions: {
     appendSystemPrompt: '',
-    contextFiles: [],
+    contextFiles: [] as { path: string; content: string }[],
     cwd: '',
-    promptGuidelines: [],
+    hiddenTools: [] as string[],
+    promptGuidelines: [] as string[],
     sections: {},
-    selectedTools: [],
-    skills: [],
+    selectedTools: [] as string[],
+    skills: [] as Skill[],
     toolGuidelines: {},
     toolSnippets: {},
   },
@@ -82,6 +89,20 @@ describe('createModePromptHandler', () => {
       createModePromptHandler(createInitialState(), undefined, () => 'CORE')(custom, {}),
     );
     expect(prompt).toBe('You are an AI assistant.\n\nCORE\n');
+  });
+
+  it('gives a pi-subagents child the global rules without the main loop or the mode', () => {
+    const state = createInitialState();
+    state.mode = 'blitz';
+    const child = {
+      ...baseEvent,
+      systemPrompt: 'You are an AI assistant.\n\n<active_agent name="general"/>\n\n# Environment',
+    };
+    const prompt = getSystemPrompt(createModePromptHandler(state)(child, {}));
+    expect(prompt).toContain('## Universal Floors');
+    expect(prompt).not.toContain('## Routing');
+    expect(prompt).not.toContain('Continuation and Delivery');
+    expect(prompt).not.toContain('[MODE: blitz]');
   });
 
   it('injects the mode marker per keyword', () => {
@@ -153,6 +174,30 @@ describe('createModePromptHandler project customization (thin: order plus STOP n
     } finally {
       rmSync(root, { force: true, recursive: true });
     }
+  });
+
+  it('skips project files without a usable session cwd', () => {
+    const handler = createModePromptHandler(createInitialState(), undefined, () => 'CORE');
+    for (const cwd of [undefined, '', 42]) {
+      expect(handler(baseEvent, { cwd })).toEqual({
+        systemPrompt: 'You are an AI assistant.\n\nCORE\n',
+      });
+    }
+  });
+
+  it('keeps the STOP banner when notify itself throws', () => {
+    const fs: ProjectConfigFs = {
+      kindOf: () => 'directory',
+      readFile: () => '',
+      resolveLink: (candidate) => candidate,
+    };
+    const prompt = getSystemPrompt(
+      createModePromptHandler(createInitialState(), fs)(baseEvent, {
+        cwd: '/projects/acme',
+        ui: { notify: throwingNotify },
+      }),
+    );
+    expect(prompt).toContain('STOP');
   });
 
   it('surfaces unusable files as a STOP banner plus notify instead of throwing', () => {

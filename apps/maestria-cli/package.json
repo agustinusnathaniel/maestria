@@ -1,6 +1,6 @@
 {
   "name": "maestria",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "maestria CLI - manage runtime integrations and portable Agent Plugins",
   "keywords": [
     "agent-plugins",
@@ -38,11 +38,10 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@clack/core": "^1.5.0",
-    "yaml": "^2.9.0"
+    "@clack/core": "catalog:"
   },
   "devDependencies": {
-    "@clack/prompts": "^1.8.0",
+    "@clack/prompts": "catalog:",
     "@types/node": "catalog:",
     "@types/semver": "catalog:",
     "citty": "^0.2.2",

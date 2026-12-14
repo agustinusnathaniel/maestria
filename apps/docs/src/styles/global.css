@@ -66,33 +66,191 @@ pre {
    ============================================ */
 
 :root {
-  --sl-color-accent-low: #10301f;
-  --sl-color-accent: #2f8a55;
-  --sl-color-accent-high: #a6dcb8;
-  --sl-color-white: #ffffff;
-  --sl-color-gray-1: #eaf0e8;
-  --sl-color-gray-2: #c5cdc3;
-  --sl-color-gray-3: #99a796;
-  --sl-color-gray-4: #4f5c4d;
-  --sl-color-gray-5: #303c2d;
-  --sl-color-gray-6: #1f2a1c;
-  --sl-color-black: #151a13;
+  --sl-color-accent-low: var(--home-tint);
+  --sl-color-accent: #438d69;
+  --sl-color-accent-high: var(--home-accent);
+  --sl-color-white: var(--home-text);
+  --sl-color-gray-1: #dfebe5;
+  --sl-color-gray-2: var(--home-text-soft);
+  --sl-color-gray-3: var(--home-text-muted);
+  --sl-color-gray-4: #677a70;
+  --sl-color-gray-5: var(--home-border);
+  --sl-color-gray-6: var(--home-surface-raised);
+  --sl-color-black: var(--home-bg);
+  --sl-color-bg-nav: var(--home-bg);
+  --sl-color-bg-sidebar: var(--home-bg);
+  --sl-color-hairline: var(--home-border);
+  --sl-color-hairline-shade: var(--home-border);
   --sl-font: 'SN Pro Variable', sans-serif;
+  --sl-content-width: 43rem;
+  --sl-sidebar-width: 17rem;
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: #d3eadb;
-  --sl-color-accent: #1d6a40;
-  --sl-color-accent-high: #0f3a23;
-  --sl-color-white: #151a13;
-  --sl-color-gray-1: #1f2a1c;
-  --sl-color-gray-2: #303c2d;
-  --sl-color-gray-3: #4f5c4d;
-  --sl-color-gray-4: #82907f;
-  --sl-color-gray-5: #bdc4bb;
-  --sl-color-gray-6: #eaf0e8;
-  --sl-color-gray-7: #f4f7f3;
-  --sl-color-black: #ffffff;
+  --sl-color-accent: var(--home-accent);
+  --sl-color-gray-1: #24382e;
+  --sl-color-gray-4: #81948b;
+  --sl-color-gray-5: #ccd8d1;
+  --sl-color-gray-7: var(--home-surface-raised);
+  --sl-color-bg-nav: var(--home-bg);
+  --sl-color-hairline-light: var(--home-border);
+  --sl-color-hairline-shade: var(--home-border);
+}
+
+/* Keep Starlight’s search, menu and theme selection behavior. */
+.page > .header .header {
+  display: flex;
+  max-width: 74.25rem;
+  margin-inline: auto;
+  justify-content: flex-start;
+}
+.header .title-wrapper {
+  margin-inline-end: auto;
+  align-items: center;
+}
+.site-title {
+  color: var(--home-text);
+  font: 630 1.5rem var(--font-heading);
+  gap: 0.625rem;
+}
+.site-title img {
+  height: 2.0625rem;
+}
+.header .social-icons::after {
+  display: none;
+}
+.header starlight-theme-select label {
+  justify-content: center;
+  --sl-label-icon-size: 1.125rem;
+}
+.header starlight-theme-select .label-icon {
+  inset-inline-start: auto;
+}
+.header starlight-theme-select .caret {
+  display: none;
+}
+.header starlight-theme-select select {
+  height: 2.5rem;
+  width: 2.5rem;
+  padding: 0;
+  margin: 0;
+  color: transparent;
+  border: 1px solid var(--home-border);
+  border-radius: 50%;
+}
+.header starlight-theme-select option {
+  color: var(--home-text);
+}
+@media (min-width: 50rem) {
+  :root {
+    --sl-nav-height: 4.75rem;
+  }
+  .header [data-open-modal] {
+    width: 14.5rem;
+    background: var(--home-surface);
+    border-color: var(--home-border);
+    border-radius: 0.5625rem;
+    color: var(--home-text-soft);
+  }
+}
+@media (width < 62rem) {
+  .header [data-open-modal] {
+    width: auto;
+  }
+  .header [data-open-modal] kbd {
+    display: none;
+  }
+  .page > .header .header {
+    gap: 1rem;
+  }
+}
+@media (width < 50rem) {
+  .site-title {
+    font-size: 1.3125rem;
+    gap: 0.4375rem;
+  }
+  .site-title img {
+    height: 1.75rem;
+  }
+  .page > .header .header {
+    gap: 0.625rem;
+  }
+  .header .social-icons {
+    display: none;
+  }
+}
+
+.sidebar-content a[aria-current='page'] {
+  background: var(--home-tint);
+  color: var(--home-accent);
+  font-weight: 600;
+  border-radius: 0.4375rem;
+}
+.sidebar-content a {
+  padding-block: 0.35rem;
+}
+[data-has-sidebar] .content-panel h1 {
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 580;
+}
+[data-has-sidebar] .sl-markdown-content {
+  font-size: clamp(1.0625rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+}
+.sl-markdown-content p {
+  text-wrap: pretty;
+}
+[data-has-sidebar] .sl-markdown-content :is(h2, h3) {
+  font-weight: 570;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+[data-has-sidebar] .sl-markdown-content h2 {
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+}
+[data-has-sidebar] .sl-markdown-content h3 {
+  font-size: 1.375rem;
+}
+[data-has-sidebar] .expressive-code {
+  --ec-brdRad: 0.75rem;
+  --ec-brdCol: var(--home-border);
+  --ec-codeFontSize: 0.9375rem;
+}
+[data-has-sidebar] starlight-tabs {
+  background: var(--home-surface);
+  border: 1px solid var(--home-border);
+  border-radius: 0.75rem;
+}
+[data-has-sidebar] starlight-tabs [role='tablist'] {
+  padding-inline: 0.5rem;
+}
+[data-has-sidebar] starlight-tabs [role='tab'] {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+}
+[data-has-sidebar] starlight-tabs [role='tabpanel'] {
+  margin-top: 0;
+  padding: 0;
+}
+/* The package runner tabs already provide the command's frame. */
+[data-has-sidebar] starlight-tabs .expressive-code .is-terminal figcaption {
+  display: none;
+}
+[data-has-sidebar] starlight-tabs .expressive-code .is-terminal pre {
+  border: none;
+  border-radius: 0 0 0.75rem 0.75rem;
+  padding-block: 0.5rem;
+}
+[data-has-sidebar] starlight-tabs .expressive-code .is-terminal pre .code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-has-sidebar] starlight-tabs .expressive-code .is-terminal .copy {
+  top: 0.8125rem;
+}
+[data-has-sidebar] starlight-tabs .expressive-code .is-terminal .copy button {
+  opacity: 1;
 }
 
 /* ============================================
@@ -314,58 +472,55 @@ h6 {
    LANDING PAGE - TOKENS
    ============================================ */
 
-/* Theme tokens shared by the homepage canvas (.home) and plugin overview
-   pages (.plugin-root). Declared on :root so the Starlight header can sit on
-   the same canvas color. The palette is a light paper canvas with ink text;
-   the brand green is concentrated in one deep "stage" band (--home-band-*),
-   where brass marks the live step. Dark mode keeps the same roles. */
 :root {
-  --home-bg: #0d110e;
-  --home-surface: #141a16;
-  --home-surface-raised: #1b231e;
-  --home-border: rgba(232, 240, 234, 0.12);
-  --home-border-strong: rgba(232, 240, 234, 0.28);
-  --home-text: #eef3ef;
-  --home-text-soft: #bcc7bf;
-  --home-text-muted: #8a978e;
-  --home-accent: #8fd3a6;
-  --home-accent-strong: #b2e5c3;
-  --home-accent-ink: #0d110e;
-  --home-focus: #8fd3a6;
-  --home-ink-button: #eef3ef;
-  --home-ink-button-text: #0d110e;
-
-  --home-band: #12301f;
-  --home-band-raised: #183b27;
-  --home-band-line: rgba(226, 240, 230, 0.13);
-  --home-band-text: #ecf4ee;
-  --home-band-muted: #9cb5a5;
-  --home-brass: #e8b04f;
+  --home-bg: #091411;
+  --home-surface: #111f1b;
+  --home-surface-raised: #16261f;
+  --home-border: #2b3d35;
+  --home-border-strong: #50665d;
+  --home-text: #f1f8f4;
+  --home-text-soft: #aec0b9;
+  --home-text-muted: #99ada4;
+  --home-accent: #91dcb2;
+  --home-accent-strong: #a9ecc5;
+  --home-accent-ink: #0c211a;
+  --home-focus: var(--home-accent);
+  --home-ink-button: var(--home-accent-strong);
+  --home-ink-button-text: var(--home-accent-ink);
+  --home-tint: #203f31;
+  --home-shadow: 0 12px 36px #0003;
 }
 
 :root[data-theme='light'] {
-  --home-bg: #f7f8f5;
-  --home-surface: #ffffff;
-  --home-surface-raised: #eef1ec;
-  --home-border: rgba(15, 23, 18, 0.12);
-  --home-border-strong: rgba(15, 23, 18, 0.26);
-  --home-text: #0f1712;
-  --home-text-soft: #3b473f;
-  /* 5.4:1 on --home-bg, >= 4.5:1 for normal labels. */
-  --home-text-muted: #5c6960;
-  --home-accent: #1d6a40;
-  --home-accent-strong: #145031;
-  --home-accent-ink: #f7f8f5;
-  --home-focus: #1d6a40;
-  --home-ink-button: #0f1712;
-  --home-ink-button-text: #f7f8f5;
+  --home-bg: #fcfdfa;
+  --home-surface: #fff;
+  --home-surface-raised: #f5f8f6;
+  --home-border: #dce4df;
+  --home-border-strong: #b4c4bb;
+  --home-text: #0d211c;
+  --home-text-soft: #4c6059;
+  --home-text-muted: #596c64;
+  --home-accent: #116343;
+  --home-accent-strong: #135739;
+  --home-accent-ink: #fff;
+  --home-tint: #e6f4eb;
+  --home-shadow: 0 15px 50px #133b2310, 0 2px 6px #16372008;
+}
 
-  --home-band: #14432b;
-  --home-band-raised: #1a5034;
-  --home-band-line: rgba(226, 240, 230, 0.16);
-  --home-band-text: #f1f7f2;
-  --home-band-muted: #a9c4b2;
-  --home-brass: #f0b955;
+.home :is(a, button):focus-visible {
+  outline: 2px solid var(--home-focus);
+  outline-offset: 2px;
+}
+.home .copy-btn:focus-visible {
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home :is(.btn, button) {
+    transition: transform 120ms ease-out;
+  }
+  .home :is(.btn, button):active:not(:focus-visible) {
+    transform: scale(0.97);
+  }
 }
 
 .home {
@@ -410,26 +565,8 @@ h6 {
 }
 
 .home-section {
+  scroll-margin-top: calc(var(--sl-nav-height) + 2rem);
   min-width: 0;
-}
-
-/* Homepage typography: SN Pro throughout, no serif heading treatment. */
-.home :is(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--sl-font);
-}
-
-.home h1,
-.home h2,
-.home h3,
-.home h4 {
-  font-family: 'Alan Sans Variable', sans-serif;
-}
-
-/* ============================================
-   SECTIONS - SCAFFOLD
-   ============================================ */
-
-.home-section {
   width: 100%;
 }
 
@@ -437,12 +574,7 @@ h6 {
    LANDING PAGE - RESPONSIVE
    ============================================ */
 
-/* Starlight hides the header's theme switcher and social links below 50rem,
-   relying on the sidebar drawer (MobileMenuFooter) to surface them instead.
-   Sidebar-less splash shells - the `.home` homepage and the `.plugin-root`
-   plugin overview pages - have no drawer fallback, so those controls would
-   be unreachable there. Restore them in the header for these shells only;
-   docs pages, which do have a sidebar, keep Starlight's default behavior. */
+/* Splash pages lack a mobile sidebar, so keep the theme picker in the header. */
 @media (max-width: 50rem) {
   :root:not([data-has-sidebar]):has(.home) .right-group,
   :root:not([data-has-sidebar]):has(.plugin-root) .right-group {
@@ -484,6 +616,10 @@ html {
     scroll-behavior: auto;
   }
 
+  .home :is(.btn, button):active {
+    opacity: 0.78;
+  }
+
   .home *,
   .home *::before,
   .home *::after {
@@ -497,7 +633,6 @@ html {
   :root {
     --home-border: rgba(232, 240, 234, 0.4);
     --home-border-strong: rgba(232, 240, 234, 0.66);
-    --home-band-line: rgba(226, 240, 230, 0.4);
   }
 
   :root[data-theme='light'] {

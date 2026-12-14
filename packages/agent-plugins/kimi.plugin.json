@@ -1,6 +1,6 @@
 {
   "name": "maestria",
-  "version": "0.14.0",
+  "version": "0.17.3",
   "description": "Native Kimi specialist profiles, workflow commands, and complete session instructions",
   "keywords": [
     "maestria",
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "maestria Agent Pack",
     "shortDescription": "Native specialists and workflow commands for Kimi Code",
-    "longDescription": "A native reviewer profile, complete primary-session policy and routing, three workflow commands, and eight maestria skills. Models, tool authority, and session lifecycle remain Kimi-owned.",
+    "longDescription": "A native reviewer profile, complete primary-session policy and routing, three workflow commands, and maestria methodology skills. Models, tool authority, and session lifecycle remain Kimi-owned.",
     "developerName": "Agustinus Nathaniel",
     "websiteURL": "https://github.com/agustinusnathaniel/maestria"
   },
@@ -38,6 +38,12 @@
       "event": "PreToolUse",
       "matcher": "Bash",
       "command": "node ./hooks/email-scan.mjs kimi",
+      "timeout": 10
+    },
+    {
+      "event": "PreToolUse",
+      "matcher": "Bash",
+      "command": "node ./hooks/env-dump.mjs kimi",
       "timeout": 10
     },
     {

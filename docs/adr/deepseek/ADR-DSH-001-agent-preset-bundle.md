@@ -21,7 +21,7 @@ The bundle patch declares two presets:
 
 The `@maestria/deepseek` plugin registers the main loop as a prompt variable, the whole of `rules.md` as a literal section, project-root `.maestria/workflow.md` then `.maestria/rules.md` as required runtime context re-read on every assembly (an unusable file becomes the shared STOP banner), and a `tools/pre-execute` listener that maps the shared hook policy onto `bash`, `edit`, and `write`: block becomes `deny`, ask becomes `ask`. The reviewer plugin registers the reviewer role (with the `implement` skill body) and the `Every Agent` and `Implementation and Review` rules. The project root is the nearest ancestor of the session directory that holds `.git`, the rule DSH's own skill provider documents.
 
-Prompts and mode skills are generated from canonical core by `packages/deepseek/sync.config.ts`; method skills are copied by `scripts/sync-bundled-skills.ts`; host prose lives in `integrations/deepseek.md`, appended to the main loop. Workflow modes are skills, loaded when a message starts with a mode keyword. The CLI installs with `dsh plugin --profile web add`.
+Prompts and mode skills are generated from canonical core by `scripts/native-adapter-files.ts`, beside the OpenCode and Pi outputs; method skills are copied by `scripts/sync-bundled-skills.ts`; host prose lives in `integrations/deepseek.md`, appended to the main loop. Workflow modes are skills, loaded when a message starts with a mode keyword. The CLI installs with `dsh plugin --profile web add`.
 
 ## Consequences
 

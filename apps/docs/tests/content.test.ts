@@ -271,7 +271,7 @@ describe('portable Agent Plugin documentation', () => {
     expect(cli.full).toContain('Stage a portable Agent Plugin');
     expect(cli.full).toContain('href="/agent-plugins/"');
     expect(gettingStarted.full).toContain('--destination ./staged-plugin');
-    expect(commands.full).toContain('~/.cache/maestria/agent-plugins/<name>/<version>/');
+    expect(commands.full).toContain('~/.cache/maestria/agent-plugins/maestria');
     expect(about.full).toContain('npx maestria plugin install');
     expect(decisionGuide.full).toContain('[Portable Agent Plugin](/agent-plugins/)');
     expect(howItWorks.full).toContain('[Agent Plugin package](/agent-plugins/)');
@@ -312,10 +312,9 @@ describe('platform guide routes', () => {
     const missing = await Promise.all(
       REMOVED_HOSTS.map(
         async (host) =>
-          await stat(path.join(DOCS_ROOT, 'agent-plugins', host)).then(
-            () => false,
-            () => true,
-          ),
+          await stat(path.join(DOCS_ROOT, 'agent-plugins', host))
+            .then(() => false)
+            .catch(() => true),
       ),
     );
     expect(missing.every(Boolean)).toBe(true);
@@ -391,10 +390,9 @@ describe('platform guide routes', () => {
         const exists = await Promise.all(
           [`${page}.mdx`, `${page}/index.mdx`].map(
             async (candidate) =>
-              await stat(path.join(DOCS_ROOT, candidate)).then(
-                () => true,
-                () => false,
-              ),
+              await stat(path.join(DOCS_ROOT, candidate))
+                .then(() => true)
+                .catch(() => false),
           ),
         );
         let anchors: string[] | undefined;

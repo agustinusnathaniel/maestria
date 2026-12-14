@@ -5,6 +5,33 @@ description: Changes to agent directives, global rules, and pipeline methodology
 
 This changelog tracks meaningful changes to how maestria-powered agents behave - what they do differently, what they're stricter about, and what you can expect from them.
 
+## 2026-12-10
+
+- **PR templates are fetched.** A PR opened by API, CLI, or an agent tool gets no template, so the agent fetches the project or organization template, fills it, and checks the published body keeps its headings.
+- **A known limit cannot hide a loss.** A correctness finding whose worst case is lost or wrong user data, lost access, or a failure nobody can trace is fixed or shown impossible; a one-line known-limit note no longer clears it.
+- **Sharper review.** The reviewer traces each changed sink to its entry and tries to bypass each new check, tests claims like "always" or "fails closed" against every writer and reader, and says what a user loses when something is dropped or rejected.
+- **Fewer, sharper method skills.** `diagnose` writes down and tests the shared premise after two fixes fail on it, and fixes a repeated mistake at the most durable level (type, lint, test) before prose. `implement` proves a change that branches on a variant once per variant and treats evidence older than the last edit as stale. Optional rituals, duplicate testing bullets, and numbered steps are gone, and "Match effort to stakes" is a calibration rule, no longer marked non-negotiable.
+
+## 2026-12-02
+
+- **Every fix checks for copies.** After a fix, `diagnose` searches for the same cause elsewhere (copied code, sibling handlers, the same misuse), and the PR body says what it found: `Similar occurrences: N, fixed in <where>` or `none found, searched <what>`.
+- **Briefs that never leave a delegate idle.** A delegation brief sets a fallback for each likely block (no access, a proof that cannot run, inconclusive evidence) and a safe default, and a `Hard stop` names what the delegate does instead of waiting. A brief is ready when a delegate with no context could reach a reviewable result without a reply.
+- **Captures keep secrets out, and "changes requested" blocks.** Screenshots and recordings are taken only while password, token, and other secret fields are empty or masked. Before calling a PR ready, the agent reads review bodies and each reviewer's current state: a "changes requested" review, from a bot or a person, blocks even when every thread is resolved, and a stale bot review is re-requested.
+
+## 2026-12-01
+
+- **Briefs say what and why, not how.** A delegation brief gives the goal with its evidence, acceptance criteria, binding constraints, a `Hard stop` line only for an authorization boundary, and only what the delegate cannot find or decide itself. It leaves out the design, file lists, test plans, and process steps that the delegate's own rules or skills cover, naming those skills instead of pasting them, and spells out only what a delegate without them would get wrong. The checker verifies the result.
+- **PR summaries open with the problem.** The Summary says what was wrong and why it matters, for a reader who missed the discussion, before the outcome.
+- **Evidence for output people read.** Messages, emails, reports, and CLI output count as a rendered surface: the PR shows them before and after as the reader sees them, labels a render from a test fixture "example data", and never marks a server-side change to such output not applicable.
+- **Smaller always-on rules.** The global rules and main loop carry about 5% fewer words. Checking completion against the original goal and treating code, summaries, and delegate, bot, or checker reports as leads are each stated once, and two lines current models follow anyway are gone: "understand existing systems before changing them" and "a PR or reviewer approval alone does not establish completion". Completion still requires reviewed changes on a pushed branch, an open PR with its acceptance evidence, and passing required checks.
+
+## 2026-11-12
+
+- **Challenges get a re-check, not a flip.** When you push back on a claim ("you sure?", "cmiiw"), agents read it against your whole request, re-check the sources, and change the answer only on new evidence they can name; otherwise they keep it and say what they re-checked. The rule for acting on a precondition they cannot check is gone.
+- **Choices you can reverse.** Milestone reports say which choices the agent made for you and why, and a request to check something comes with a screenshot or a link the agent tested, or the reason there is none.
+- **Environment variables by name.** Agents read the one variable they need instead of printing the whole environment.
+- **Sharper method skills.** A rare case whose worst outcome is lost or wrong user data, lost access, or a failure nobody can trace gets real handling, visual evidence for a shared layout or component covers every screen that mounts it (or a stated sample), and a rewritten docs page is compared section by section with the old one so nothing but history is dropped.
+
 ## 2026-11-02
 
 - **Smaller always-on rules.** The global rules and main loop carry about 16% fewer words. Overlapping rules are merged into one principle each, and procedure that only some tasks need now lives in the skill that loads for it: removing superseded code in `architecture-plan` and writing docs for their reader in `docs-update`. maestria no longer prescribes rerunning an unrelated CI failure once or how a held PR behaves; agents still wait for CI after a push and report delivery complete only when required checks pass or the remaining failure is reported. Safety, authorization, review, and branch rules are unchanged.

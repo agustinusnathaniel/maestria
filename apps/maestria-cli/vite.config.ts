@@ -1,17 +1,11 @@
 import { defineConfig } from 'vite-plus';
 
+import { forceRerunTriggers } from '../../tooling/test/force-rerun-triggers.js';
+
 export default defineConfig({
   pack: {
     deps: {
-      alwaysBundle: [
-        '@clack/prompts',
-        'citty',
-        'effect',
-        'jsonc-parser',
-        'picocolors',
-        'semver',
-        'yaml',
-      ],
+      alwaysBundle: ['@clack/prompts', 'citty', 'effect', 'jsonc-parser', 'picocolors', 'semver'],
     },
     entry: ['src/index.ts'],
     fixedExtension: false,
@@ -25,6 +19,7 @@ export default defineConfig({
     // Platform handlers build their run(...) effects at module load, and the platform
     // tests assert on those load-time calls, so keep Vitest 4's mock call history.
     clearMocks: false,
+    forceRerunTriggers,
     include: ['tests/**/*.test.ts'],
   },
 });

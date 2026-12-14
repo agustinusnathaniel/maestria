@@ -1,5 +1,51 @@
 # @maestria/agent-plugins
 
+## 0.17.3
+
+### Patch Changes
+
+- [#478](https://github.com/agustinusnathaniel/maestria/pull/478) [`f005b53`](https://github.com/agustinusnathaniel/maestria/commit/f005b53de6ddb8277893952d35b2e23de917e5d4) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The `create-pull-request` skill fetches the project or organization PR template, since API, CLI, and agent tools skip it, and its readback checks the published body keeps the template headings; a one-line known-limit reason no longer clears a correctness finding whose worst case is lost or wrong user data, lost access, or a failure nobody can trace; and its visual-evidence section is condensed with every obligation kept. The reviewer traces each changed sink to its entry and tries to bypass each new check, tests universal claims (always, never, fails closed) against every writer and reader, says what a user loses when something is dropped, and names concrete design shapes (pass-through wrappers, re-exported wire types, modules split by execution order); correctness and performance share one lens. `diagnose` writes down and tests a premise after two fixes fail on it and fixes a repeated mistake at the most durable level; its optional post-fix steps and installed-skill pointers are gone. `implement` merges its three testing bullets and proves a variant-branching change once per variant, treating evidence older than the last edit it covers as stale. `architecture-plan` reads as prose, `docs-update` drops two defaults, and "Match effort to stakes" is no longer marked non-negotiable.
+
+## 0.17.2
+
+### Patch Changes
+
+- [#473](https://github.com/agustinusnathaniel/maestria/pull/473) [`7ef8016`](https://github.com/agustinusnathaniel/maestria/commit/7ef80160bab8549cf108e9458dfa54d989b9e046) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The `diagnose` skill searches for the same cause elsewhere (copied code, sibling handlers, the same misuse) after every fix, not only for shared defects, and the report and PR body state the result as "Similar occurrences: N, fixed in <where>" or "none found, searched <what>". The `handoff` skill's delegation brief sets fallbacks for likely blocks (no access, unrunnable proof, inconclusive evidence) and a safe default, every `Hard stop` names what the delegate does instead of waiting, and a brief is ready when a cold delegate could reach a reviewable result with no reply. The `create-pull-request` skill captures screenshots and recordings only while secret fields are empty or masked, and its ready check reads review bodies and each reviewer's current state, so a "changes requested" review (bots included) blocks even when every thread is resolved and a stale bot review is re-requested. `diagnose` and `create-pull-request` keep their word counts; `handoff` grows by seven words to keep its examples of the how a brief leaves out (design, file lists, test plans, process steps).
+
+## 0.17.1
+
+### Patch Changes
+
+- [#466](https://github.com/agustinusnathaniel/maestria/pull/466) [`307d727`](https://github.com/agustinusnathaniel/maestria/commit/307d7278810ba35632dbff29eedaec3454683b36) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Delegation briefs no longer carry stop lines such as "design first" or "wait for my OK", which left delegates idle and caused a large share of their questions back. The brief asks for findings and a pick in the report, and the only hold is `Hard stop: <what>, because <reason>`, for an authorization boundary. The reviewer drops its skill-loading paragraph, which duplicated hosts loading skills from their own descriptions.
+
+- [#470](https://github.com/agustinusnathaniel/maestria/pull/470) [`5a5bdb7`](https://github.com/agustinusnathaniel/maestria/commit/5a5bdb7a7cae7679efd0d80c47635c01aefc40da) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The always-on rules and main loop say each completion and evidence check once: completion claims are measured against the outcome and acceptance evidence defined up front, and code, summaries, and delegate, bot, or checker reports are leads to check against commits, open PRs, produced artifacts, and deployed state before they are relayed. The main session's always-on text is about 5% shorter (97 of 2,125 words), with no intended behaviour change.
+
+- [#472](https://github.com/agustinusnathaniel/maestria/pull/472) [`6dc104a`](https://github.com/agustinusnathaniel/maestria/commit/6dc104aec93fff88dc5f2b6b8691d99ee5b7bb55) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Two always-on lines that current models follow anyway are removed: "understand existing systems before changing them" from the universal floors (the `recon` skill covers code not yet read and an unclear affected surface) and "a PR or reviewer approval alone does not establish completion" from the main loop (completion still requires reviewed changes on a pushed branch, an open PR with its acceptance evidence, and passing required checks).
+
+- [#469](https://github.com/agustinusnathaniel/maestria/pull/469) [`fa912c5`](https://github.com/agustinusnathaniel/maestria/commit/fa912c5e69bc9b6754427b02c922d0f797a8c620) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The `handoff` skill's delegation brief says what and why, not how: the goal with its evidence, acceptance criteria, binding constraints, a `Hard stop` line only for an authorization boundary, and only what the delegate cannot find or decide. It leaves out the how that the delegate's own rules or skills cover, naming those skills instead of pasting them, and spells out only what a delegate without them would get wrong. The `create-pull-request` skill opens the Summary with the problem and why it matters, and treats output people read (messages, emails, reports, CLI output) as a rendered surface that needs before and after evidence, labelling a render from a test fixture "example data".
+
+## 0.17.0
+
+### Minor Changes
+
+- [#461](https://github.com/agustinusnathaniel/maestria/pull/461) [`541c80b`](https://github.com/agustinusnathaniel/maestria/commit/541c80b1fecdc72100612b446ff7413bebef02a5) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Mode commands on Cursor, Kimi Code, and OMP now carry only the mode body, with policy coming from each host's always-on rule; `.zcode-plugin/plugin.json` is removed and ZCode loads the package through `.claude-plugin/plugin.json`; the Claude Code manifest relies on default discovery.
+
+## 0.16.0
+
+### Minor Changes
+
+- [#459](https://github.com/agustinusnathaniel/maestria/pull/459) [`c397c5c`](https://github.com/agustinusnathaniel/maestria/commit/c397c5c5b42300350e1e1f7ddfe0f4a1b2b0dcbb) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Directive refinement and trim. Agents answer only what you asked before other work: an adjacent issue gets one line after the answer, never mixed in or gating it. The always-on text shrinks by 43 words with no obligation dropped from delivery: the two sentences on routine commit, push, and PR creation are merged, and the list of discarding git commands is cut to three examples: the git-safety hook already asks on the destructive forms of the others, and `git revert`, which the hook does not cover, stays named. Two lines current models follow unprompted are removed (run independent work in parallel; a terse go-ahead approves the recommendation). The word budgets drop to 1,220 for the rules and 905 for the main loop.
+
+## 0.15.0
+
+### Minor Changes
+
+- [#452](https://github.com/agustinusnathaniel/maestria/pull/452) [`17007a9`](https://github.com/agustinusnathaniel/maestria/commit/17007a9b56a4af224715a7f4961618fa06bb29aa) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Directive refinements from observed failures. Agents read environment variables by name instead of dumping them all. When you challenge a claim ("you sure?", "cmiiw"), they read it against your whole request and re-check the sources, change the answer only on new evidence they can name, and otherwise keep it and say what they re-checked; the rule for acting on an uncheckable precondition is removed. Milestone reports state the choices made for you and why, and agents ask you to check something only with a screenshot or a link they tested. In the method skills, a rare guard case whose worst case is lost or wrong user data, lost access, or an untraceable failure counts as real; visual evidence for a shared layout or component covers every screen that mounts it or a stated sample; and a rewritten docs page is compared with the old version so nothing that is not history is dropped.
+
+- [#453](https://github.com/agustinusnathaniel/maestria/pull/453) [`08731d1`](https://github.com/agustinusnathaniel/maestria/commit/08731d13a826a65a27d4d5ea00b131061da5b2fb) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - A new guard asks before a shell command prints the whole environment, which would put every secret in it into the transcript: `env` or `printenv` with no command or variable name, a bare `set`, `export` or `export -p`, `declare -x`, `declare -p`, or `typeset -x` with no names, and reading `/proc/<pid>/environ`, in any part of a pipeline, list, subshell, or command substitution and under wrappers such as `sudo`. Ordinary use stays allowed: `env FOO=1 node app.js`, `printenv HOME`, `set -e`, `export FOO=bar`, and these words as data in arguments, quoted text, or heredocs. The message tells the agent to read the one variable by name, and for a secret to check presence only (`[ -n "$NAME" ] && echo set`). It runs as a plugin hook on Claude Code, ZCode, Codex, Cursor, Devin, and Kimi Code (hosts that cannot ask block with a message that approval is needed), in OpenCode's permission prompt, and in Pi's `tool_call` and `!` shell commands.
+  
+  Long chains of `env` wrappers remain checked without exhausting the call stack. Quoted or commented heredoc markers cannot hide a later environment dump from the guard. Attached option values such as `env -uSSH_AUTH_SOCK` are treated as variable names rather than flags.
+
 ## 0.14.0
 
 ### Minor Changes

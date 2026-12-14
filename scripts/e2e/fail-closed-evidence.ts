@@ -15,8 +15,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
 
-import { isReadOnlyBashCommand } from '../../packages/shared/pi/src/bash-policy.ts';
-import { stateFromSessionEntries } from '../../packages/shared/pi/src/state-core.ts';
+import { isReadOnlyBashCommand } from '../../packages/pi/src/bash-policy.ts';
+import { stateFromSessionEntries } from '../../packages/pi/src/state.ts';
 
 interface EvidenceCheck {
   detail: string;
@@ -197,8 +197,7 @@ const sectionPermissionNarrowing = (): void => {
   ];
   const allows: EvidenceCheck[] = [
     check('maestria allows edits', other('maestria.md').edit === 'allow'),
-    check('maestria delegates only to the reviewer', task('maestria.md').reviewer === 'allow'),
-    check('maestria denies open task routing', task('maestria.md')['*'] === 'deny'),
+    check('maestria may dispatch any subagent', task('maestria.md')['*'] === 'allow'),
   ];
   sections.push({
     checks: [...denies, ...allows, ...restoredReconChecks(bash), ...stillDeniedReconChecks(bash)],

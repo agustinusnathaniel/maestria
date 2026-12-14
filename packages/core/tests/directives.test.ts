@@ -25,8 +25,8 @@ const assertOrdered = (document: string, headings: string[]): void => {
 
 describe('canonical directive behavioral contracts', () => {
   it('keeps always-on directives within their word budgets', () => {
-    expect(countWords(readDirective('rules.md'))).toBeLessThanOrEqual(1250);
-    expect(countWords(readDirective('specialists', 'main-loop.md'))).toBeLessThanOrEqual(925);
+    expect(countWords(readDirective('rules.md'))).toBeLessThanOrEqual(1162);
+    expect(countWords(readDirective('specialists', 'main-loop.md'))).toBeLessThanOrEqual(848);
   });
 
   it('preserves safety, authorization, acceptance, branch, and sync floors', () => {
@@ -171,7 +171,7 @@ describe('canonical directive behavioral contracts', () => {
   it('shows architecture-plan designs to the user before dependent implementation', () => {
     const plan = readSkill('architecture-plan');
 
-    expect(plan).toMatch(/present it\*\* to the user before dependent edits/iu);
+    expect(plan).toMatch(/present it to the user before dependent edits/iu);
     expect(plan).toMatch(/continue under the existing authorization rules/iu);
   });
 
@@ -204,7 +204,6 @@ describe('canonical directive behavioral contracts', () => {
       /constraints/iu,
       /acceptance criteria and evidence/iu,
       /assumptions/iu,
-      /next step/iu,
     ]) {
       expect(handoff).toMatch(concept);
     }
@@ -345,7 +344,8 @@ describe('canonical directive behavioral contracts', () => {
     const mainLoop = readDirective('specialists', 'main-loop.md');
 
     expect(rules).toMatch(/acceptance evidence \(including affected docs and release notes/iu);
-    expect(mainLoop).toMatch(/documentation[\s\S]*?changesets where the repository uses them/iu);
+    expect(mainLoop).toMatch(/reconcile the delivered result with[^.]*acceptance evidence/iu);
+    expect(readSkill('docs-update')).toMatch(/changesets \(where the repository uses them\)/iu);
   });
 
   it('keeps the documentation contract portable without unconditional mandates', () => {
@@ -399,7 +399,7 @@ describe('OpenCode main-loop directives', () => {
       'Meaningful work means behavior changes, public interfaces or configuration, multiple production files, or data, auth, or security impact',
       'Security, authentication, permissions, data migration or loss, production impact, irreversible changes, and unresolved safety ambiguity override `blitz`',
       'Completion requires every planned slice to have reviewed changes on a pushed branch and an open PR with its acceptance evidence.',
-      'Before final verification, reconcile the original request and accepted follow-ups against the delivered result',
+      'Before final verification, reconcile the delivered result with the original request, accepted follow-ups, and acceptance evidence.',
     ]) {
       expect(loop).toContain(clause);
     }

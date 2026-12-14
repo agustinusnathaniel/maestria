@@ -1,6 +1,6 @@
 {
   "name": "@maestria/agent-plugins",
-  "version": "0.14.0",
+  "version": "0.17.3",
   "private": false,
   "description": "maestria consolidated methodology plugin with portable skills and native host overlays",
   "keywords": [
@@ -28,7 +28,6 @@
     ".cursor-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     ".devin-plugin/plugin.json",
-    ".zcode-plugin/plugin.json",
     "kimi.plugin.json",
     "skills",
     "agents",
@@ -44,7 +43,6 @@
     "hermes.context.md",
     "hooks",
     "hooks.json",
-    "modes",
     "kimi.system-prompt.md"
   ],
   "type": "module",

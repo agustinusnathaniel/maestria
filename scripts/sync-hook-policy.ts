@@ -1,21 +1,79 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { transformWithOxc } from 'vite-plus';
+import { build, normalizePath } from 'vite-plus';
+import type { Plugin } from 'vite-plus';
 import { normalizeLineEndings } from '../packages/core/scripts/lib/transforms.js';
 
-// Plugin hooks run as plain Node scripts on each host, outside any package install, so the shared
-// policy ships as one transpiled, dependency-free module beside them.
-const SOURCE = 'packages/shared/hook-policy/src/index.ts';
+// Plugin hooks run as plain Node scripts on each host, so the shared policy ships as one
+// bundled, dependency-free module. This script bundles the entry with the vite-plus build API;
+// the scope guard below keeps imports inside the policy source tree (see index.ts contract).
+const SOURCE_DIR = 'packages/shared/hook-policy/src';
+const ENTRY = 'packages/shared/hook-policy/src/index.ts';
 const TARGET = 'packages/agent-plugins/hooks/lib/policy.mjs';
-export const POLICY_NOTICE = `// Generated from ${SOURCE} by scripts/sync-hook-policy.ts. Do not edit directly.`;
+export const POLICY_NOTICE = `// Generated from ${SOURCE_DIR} by scripts/sync-hook-policy.ts. Do not edit directly.`;
+
+const scopePlugin = (repoRoot: string): Plugin => {
+  const sourceRoot = normalizePath(fs.realpathSync(path.resolve(repoRoot, SOURCE_DIR)));
+  return {
+    enforce: 'pre',
+    name: 'sync-hook-policy-scope',
+    async resolveId(source, importer, options) {
+      if (options.kind === 'dynamic-import') {
+        throw new Error(`sync-hook-policy: dynamic imports are not supported: ${source}`);
+      }
+      if (importer !== undefined && !source.startsWith('./') && !source.startsWith('../')) {
+        throw new Error(`sync-hook-policy: only relative imports are allowed: ${source}`);
+      }
+      const resolved = await this.resolve(source, importer, { skipSelf: true });
+      if (
+        resolved === null ||
+        resolved.external !== false ||
+        !normalizePath(resolved.id).startsWith(`${sourceRoot}/`)
+      ) {
+        throw new Error(`sync-hook-policy: import outside ${SOURCE_DIR}: ${source}`);
+      }
+      return resolved;
+    },
+  };
+};
 
 export const hookPolicyModule = async (repoRoot: string): Promise<string> => {
-  const source = normalizeLineEndings(fs.readFileSync(path.join(repoRoot, SOURCE), 'utf-8'));
-  if (/^\s*import\s/mu.test(source)) {
-    throw new Error(`${SOURCE} must stay import-free to ship as a standalone hook module`);
+  const entry = path.join(repoRoot, ENTRY);
+  const result = await build({
+    build: {
+      lib: { entry, fileName: 'policy', formats: ['es'] },
+      minify: false,
+      rolldownOptions: { cwd: repoRoot },
+      target: 'es2022',
+      write: false,
+    },
+    configFile: false,
+    envDir: false,
+    logLevel: 'silent',
+    plugins: [scopePlugin(repoRoot)],
+    publicDir: false,
+    root: repoRoot,
+  });
+  const outputs = Array.isArray(result) ? result : [result];
+  const [single] = outputs;
+  if (outputs.length !== 1 || single === undefined || !('output' in single)) {
+    throw new Error('sync-hook-policy: expected exactly one bundle');
   }
-  const { code } = await transformWithOxc(source, SOURCE, { lang: 'ts' });
+  if (!Array.isArray(single.output) || single.output.length !== 1) {
+    throw new Error('sync-hook-policy: expected exactly one chunk');
+  }
+  const [chunk] = single.output;
+  if (chunk === undefined || chunk.type !== 'chunk') {
+    throw new Error('sync-hook-policy: expected exactly one chunk');
+  }
+  if (chunk.imports.length > 0 || chunk.dynamicImports.length > 0) {
+    throw new Error(`${SOURCE_DIR} must bundle to an import-free standalone hook module`);
+  }
+  const code = normalizeLineEndings(chunk.code);
+  if (/^\s*import\s/mu.test(code) || /\bimport\s*\(/u.test(code)) {
+    throw new Error(`${SOURCE_DIR} must bundle to an import-free standalone hook module`);
+  }
   return `${POLICY_NOTICE}\n${code.trim()}\n`;
 };
 
