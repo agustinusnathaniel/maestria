@@ -11,12 +11,14 @@ export interface Checks {
   agentToolExposed: boolean;
   childRequestObserved: boolean;
   childResultReturnedToParent: boolean;
+  childMainLoopAbsent: boolean;
   childToolsPresent: boolean;
   editToolUnavailable: boolean;
   globalPolicyPresent: boolean;
   reviewerAgentDispatched: boolean;
   roleInstructionsPresent: boolean;
   nativeProfileLoaded: boolean;
+  parentMainLoopLoaded: boolean;
   writeToolUnavailable: boolean;
 }
 
@@ -62,17 +64,21 @@ const fixtureStopText = 'CLAUDE_PRELOAD_FIXTURE_STOP';
 const childResultText = 'CLAUDE_PRELOAD_CHILD_RESULT';
 const parentResultText = 'CLAUDE_PRELOAD_PARENT_RESULT';
 const reviewerRulesParts = ['Every Agent', 'Implementation and Review'];
+const mainLoopMarkers = ['You are the main loop.', '# Continuation and Delivery'];
+const hasMainLoop = (text: string): boolean => mainLoopMarkers.every((m) => text.includes(m));
 const requestLimitBytes = 8 * 1024 * 1024;
 const diagnosticLimit = 5;
 
 const initialChecks = (): Checks => ({
   agentToolExposed: false,
+  childMainLoopAbsent: false,
   childRequestObserved: false,
   childResultReturnedToParent: false,
   childToolsPresent: false,
   editToolUnavailable: false,
   globalPolicyPresent: false,
   nativeProfileLoaded: false,
+  parentMainLoopLoaded: false,
   reviewerAgentDispatched: false,
   roleInstructionsPresent: false,
   writeToolUnavailable: false,
@@ -337,6 +343,8 @@ const respondToParent = (
     return;
   }
   state.checks.agentToolExposed = true;
+  const { messages, system } = requestBody;
+  state.checks.parentMainLoopLoaded = hasMainLoop(collectText({ messages, system }).join('\n'));
   state.checks.reviewerAgentDispatched = agent.input.subagent_type === 'maestria:reviewer';
   state.phase = 'awaiting-child';
   sendMessage(
@@ -366,6 +374,7 @@ const recordChildEvidence = (
   state.checks.globalPolicyPresent = expected.globalPolicy.every((part) =>
     systemText.includes(part),
   );
+  state.checks.childMainLoopAbsent = !mainLoopMarkers.some((m) => systemText.includes(m));
   state.checks.childToolsPresent = toolNames.length > 0;
   state.checks.writeToolUnavailable = !normalizedNames.has('write');
   state.checks.editToolUnavailable = !normalizedNames.has('edit');
