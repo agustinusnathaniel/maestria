@@ -471,7 +471,7 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
       yaml:
-        specifier: ^2.9.0
+        specifier: ^2.9.1
         version: 2.9.1
 
   packages/opencode:
