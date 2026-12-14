@@ -5,7 +5,7 @@ publish = "dist"
 # Redirects live in public/_redirects, which Netlify and Cloudflare Pages both read from dist/.
 
 [build.environment]
-NODE_VERSION = "24"
+NODE_VERSION = "26"
 COREPACK_INTEGRITY_KEYS = "0"
 
 [dev]
