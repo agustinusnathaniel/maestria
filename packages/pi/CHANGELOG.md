@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.5
+
+### Patch Changes
+
+- [#481](https://github.com/agustinusnathaniel/maestria/pull/481) [`bb3ecf6`](https://github.com/agustinusnathaniel/maestria/commit/bb3ecf6862d0e6b91ef2cdad2a100fc499b71d6f) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - A child session started by `@gotgenes/pi-subagents`, the reviewer included, no longer receives the main-loop core (its routing and its autonomous commit, push, and PR delivery) or the active workflow mode. It gets the global rules and root project customization, so delivery stays with the parent session. Children are recognised by the `<active_agent name="…"/>` line that package writes into every child prompt.
+
 ## 0.18.4
 
 ### Patch Changes
