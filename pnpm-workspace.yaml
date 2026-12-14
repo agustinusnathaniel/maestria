@@ -6,15 +6,15 @@ packages:
 catalogMode: prefer
 
 catalog:
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.5.0
-  ultracite: 8.1.1
-  '@changesets/cli': ^3.1.0
-  '@changesets/changelog-github': ^2.0.0
-  '@fontsource-variable/alan-sans': ^5.3.1
-  '@fontsource-variable/sn-pro': ^5.3.0
+  vite-plus: 1.10.0
+  ultracite: 8.3.2
+  '@changesets/cli': ^3.2.0
+  '@changesets/changelog-github': ^2.0.1
+  '@fontsource-variable/alan-sans': ^5.3.2
+  '@fontsource-variable/sn-pro': ^5.3.1
   '@earendil-works/pi-coding-agent': '^1.0.0'
   '@gotgenes/pi-subagents': '^21.5.1'
   # Pinned to @opencode/plugin's exact effect dependency: plugin types and
@@ -22,8 +22,8 @@ catalog:
   effect: 4.1.0
   jsonc-parser: ^3.3.1
   'typebox': '*'
-  '@astrojs/starlight': ^0.43.2
-  astro: 7.4.14
+  '@astrojs/starlight': ^0.43.3
+  astro: 7.5.1
   all-contributors-cli: ^7.0.4
   tailwindcss: ^4.3.5
   '@tailwindcss/vite': ^4.3.5
@@ -32,22 +32,23 @@ catalog:
   '@types/negotiator': ^0.6.5
   '@types/semver': ^7.8.0
   semver: 7.8.6
-  '@vercel/routing-utils': 6.6.1
+  '@vercel/routing-utils': 6.6.2
   '@astrojs/check': ^0.9.12
   '@clack/core': ^1.6.0
   '@clack/prompts': ^1.9.0
-  '@opencode/plugin': ^2.4.3
+  '@opencode/plugin': ^2.5.1
   astro-contributors: ^0.10.2
   es-toolkit: ^1.53.1
-  starlight-links-validator: ^0.27.1
+  starlight-links-validator: ^0.27.2
   starlight-llms-txt: ^0.12.0
   starlight-package-managers: ^0.13.1
-  tsx: 4.23.15
+  tsx: 4.23.16
   yaml: ^2.9.1
-  sharp: 0.35.4
+  sharp: 0.35.6
+  '@fontsource-variable/jetbrains-mono': ^5.3.1
 overrides:
   # ultracite and vite-plus must share one oxlint copy; their plugin types are nominal.
-  oxlint: 1.91.0
+  oxlint: 1.97.0
   vite@*: 'catalog:'
   # Dependency-security pins (overrides live in pnpm-workspace.yaml)
   # GHSA-mh99-v99m-4gvg (brace-expansion DoS) via minimatch 10.2.5 -> 5.0.6; 10.2.6 declares ^5.0.8
@@ -60,8 +61,8 @@ overrides:
   # vulnerable; force 0.6.0 (pnpm audit still reports an unfixed moderate symlink advisory on 0.6.0)
   adm-zip: 0.6.0
   # sharp libvips/libheif CVEs (GHSA-f88m-g3jw-g9cj and later): @huggingface/transformers allows ^0.34.5 only,
-  # so force 0.35.4 for the whole graph (astro already requires ^0.35.4)
-  sharp: 0.35.4
+  # so force 0.35.6 for the whole graph (astro already requires ^0.35.4)
+  sharp: 0.35.6
   # undici cookie injection / cache-control parsing / retry desync / CRLF injection
   # (GHSA-v3r7-h72x-cjcm, GHSA-4cwx-7wf7-3272, GHSA-8xcm-r25x-g524, GHSA-m8rv-5g2x-5cg5, GHSA-jr45-8vmc-qm54)
   # - via @earendil-works/pi-coding-agent and @gotgenes/pi-subagents (pi runtime, not type-only)
