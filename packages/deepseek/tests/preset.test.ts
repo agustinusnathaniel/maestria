@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { Context, Service } from '@deepseek-ai/cordis';
+import { PersistedSessionDataService } from '@deepseek-ai/dsh-session-data-persisted';
+import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection';
 import { renderPrompt, SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
 import type { PromptAssembly } from '@deepseek-ai/dsh-system-prompt';
 import type { Agent } from '@deepseek-ai/dsh-agent';
@@ -82,6 +84,9 @@ beforeAll(async () => {
   }
 
   ctx = new Context();
+  // In memory: no session persistence is mounted.
+  await ctx.plugin(PersistedSessionDataService);
+  await ctx.plugin(SessionProjectionRegistry);
   await ctx.plugin(SystemPrompt, {});
   await ctx.plugin(WorkingDirectory);
   await ctx.plugin(maestria);
@@ -101,7 +106,7 @@ describe('maestria presets on the real DeepSeek Harness system prompt', () => {
     expect(new Set(references)).toEqual(new Set(['maestria_main_loop', 'maestria_reviewer']));
     const rendered = renderPrompt({
       ...assembly,
-      sections: [{ name: 'test', text: '{{maestria_main_loop}}\n{{maestria_reviewer}}' }],
+      sections: [{ name: 'test', order: 0, text: '{{maestria_main_loop}}\n{{maestria_reviewer}}' }],
     });
     expect(rendered).toContain('You are the main loop');
     expect(rendered).toContain('## DeepSeek Harness Integration');
@@ -150,7 +155,7 @@ describe('maestria guard on tools/pre-execute', () => {
 
 describe('maestria preset composition', () => {
   it('restates the pinned standard preset except for the maestria rows', () => {
-    const upstream = rowsIn(parseYaml('fixtures/dsh-web-app-0.2.1-rc.5-standard.patch.yml'));
+    const upstream = rowsIn(parseYaml('fixtures/dsh-web-app-0.3.0-rc.1-standard.patch.yml'));
     const plugins = (rows: Row[], id: string): unknown =>
       rows.find((row) => isRow(row.config) && row.config.id === id)?.config;
     const standard = structuredClone(plugins(upstream, 'standard'));
@@ -162,11 +167,18 @@ describe('maestria preset composition', () => {
     const persona = rows.find((row) => row.id === 'persona');
     const skills = rows.find((row) => row.id === 'skill-filesystem');
     const delegation = rows.find((row) => row.id === 'delegation');
-    if (!isRow(persona?.config) || !Array.isArray(delegation?.config) || skills === undefined) {
+    if (
+      !isRow(persona?.config) ||
+      !Array.isArray(delegation?.config) ||
+      !isRow(skills?.config) ||
+      !Array.isArray(skills.config.customSkillDirs)
+    ) {
       throw new TypeError('missing restated row');
     }
     persona.config.prefix = 'You are a coding agent powered by the {{model}} model.';
-    delete skills.config;
+    skills.config.customSkillDirs = skills.config.customSkillDirs.filter(
+      (dir) => !String(dir).includes('@maestria/deepseek'),
+    );
     delegation.config = delegation.config.filter(
       (row) => !isRow(row) || row.id !== 'maestria-reviewer',
     );

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-04). Confidence: Medium. DeepSeek Harness is a developer preview; this decision was verified against `0.2.1-rc.5` and its support level is Provisional in the [runtime support matrix](../../runtime-support-matrix.md#deepseek-harness). Revised before first release: the 2026-10-14 draft targeted `0.2.0-rc.2` and seven specialist delegation tools.
+Accepted (2026-11-04). Confidence: Medium. DeepSeek Harness is a developer preview; this decision was verified against `0.2.1-rc.5`, re-verified against `0.3.0-rc.1` on 2026-12-14, and its support level is Provisional in the [runtime support matrix](../../runtime-support-matrix.md#deepseek-harness). Revised before first release: the 2026-10-14 draft targeted `0.2.0-rc.2` and seven specialist delegation tools.
 
 ## Context
 
@@ -16,7 +16,7 @@ maestria now runs as one main loop with one blind reviewer ([CORE-035](../core/A
 
 The bundle patch declares two presets:
 
-- **`maestria`** restates the `standard` rows of `@deepseek-ai/dsh-web-app` `0.2.1-rc.5` and adds: a persona prefix that interpolates `{{maestria_main_loop}}`; the `@maestria/deepseek` plugin row; the package's generated `skills/` as a `customSkillDirs` root, resolved from the installed package with a Loader `!!js` expression; and a `maestria_reviewer` delegation row (`provider: spawn`, `agentPreset: maestria-reviewer`).
+- **`maestria`** restates the `standard` rows of `@deepseek-ai/dsh-web-app` `0.3.0-rc.1` and adds: a persona prefix that interpolates `{{maestria_main_loop}}`; the `@maestria/deepseek` plugin row; the package's generated `skills/` as a `customSkillDirs` root beside DSH's own built-in skills root, resolved from the installed package with a Loader `!!js` expression; and a `maestria_reviewer` delegation row (`provider: spawn`, `agentPreset: maestria-reviewer`).
 - **`maestria-reviewer`** mounts only a persona that interpolates `{{maestria_reviewer}}`, the `@maestria/deepseek/reviewer` plugin, workspace instructions, `dsh-tool-fs` with `write: false` and `edit: false`, `dsh-tool-fs-search`, and the skill provider and tool. With no shell, edit, write, or delegation row, read-only is host-enforced.
 
 The `@maestria/deepseek` plugin registers the main loop as a prompt variable, the whole of `rules.md` as a literal section, project-root `.maestria/workflow.md` then `.maestria/rules.md` as required runtime context re-read on every assembly (an unusable file becomes the shared STOP banner), and a `tools/pre-execute` listener that maps the shared hook policy onto `bash`, `edit`, and `write`: block becomes `deny`, ask becomes `ask`. The reviewer plugin registers the reviewer role (with the `implement` skill body) and the `Every Agent` and `Implementation and Review` rules. The project root is the nearest ancestor of the session directory that holds `.git`, the rule DSH's own skill provider documents.
@@ -54,4 +54,4 @@ Prompts and mode skills are generated from canonical core by `scripts/native-ada
 
 ## Date
 
-2026-10-14; revised 2026-11-04.
+2026-10-14; revised 2026-11-04; re-verified against `0.3.0-rc.1` 2026-12-14.

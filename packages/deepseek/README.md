@@ -25,7 +25,7 @@ Both install into the shipped `web` profile, the one that mounts agent presets. 
 
 ## Support / Platform Notes
 
-- **Provisional.** Verified against DeepSeek Harness `0.2.1-rc.5` with a real `dsh web` run and a local fake model; not yet against live inference. DeepSeek Harness is a developer preview, so later releases may need an update.
+- **Provisional.** Verified against DeepSeek Harness `0.3.0-rc.1` with a real `dsh web` run and a local fake model; not yet against live inference. DeepSeek Harness is a developer preview, so later releases may need an update.
 - The reviewer's read-only role is host-enforced: its preset mounts no tool that writes or runs commands. The guards stop or ask before the calls they classify; everything else in the methodology is guidance under DeepSeek Harness's sandbox, approval policy, and permission presets. Under an approval policy of `never`, a guard ask is rejected.
 - The preset restates the rows of DeepSeek Harness's `standard` preset, because one preset cannot extend another. It does not change any other preset.
 - Project files and the guards read the local filesystem, so remote or SSH workspaces are not supported yet.
