@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-06-18). Amended 2026-11-03: listing the rules as skills did not keep them always-on, so `before_agent_start` now injects the always-on core on every run ([CORE-036](../core/ADR-CORE-036-always-on-core-and-skill-map.md), [CORE-037](../core/ADR-CORE-037-hooks-as-deterministic-reinforcement.md)). Absorbed the tool-list rule from PI-005 on 2026-11-27.
+Accepted (2026-06-18). Amended 2026-11-03: listing the rules as skills did not keep them always-on, so `before_agent_start` now injects the always-on core on every run ([CORE-036](../core/ADR-CORE-036-always-on-core-and-skill-map.md), [CORE-037](../core/ADR-CORE-037-hooks-as-deterministic-reinforcement.md)). Absorbed the tool-list rule from PI-005 on 2026-11-27. Amended 2026-12-14: a pi-subagents child session gets the global rules without the main loop or mode.
 
 ## Context
 
@@ -17,7 +17,7 @@ maestria's always-on rules must be in the system prompt on every Pi turn, and it
 
 ## Decision
 
-The extension's `before_agent_start` handler injects the always-on core (the `maestria` and `global-rules` skill bodies) on every run, followed by the active workflow mode's prompt when one is set and the project's `.maestria/` files ([CORE-006](../core/ADR-CORE-006-project-workflow-protocol.md)). The skills also ship through the `pi.skills` manifest field so Pi lists them.
+The extension's `before_agent_start` handler injects the always-on core (the `maestria` and `global-rules` skill bodies) on every run, followed by the active workflow mode's prompt when one is set and the project's `.maestria/` files ([CORE-006](../core/ADR-CORE-006-project-workflow-protocol.md)). A child session runs the extension too, because pi-subagents has a child's own extensions rebuild their prompt blocks; when the prompt carries the `<active_agent name="…"/>` line pi-subagents writes for every child, the handler injects only `global-rules` and no mode prompt, so the main loop's routing and delivery duties stay with the parent. The skills also ship through the `pi.skills` manifest field so Pi lists them.
 
 The reviewer ships as a Markdown agent file with YAML frontmatter and is copied to `~/.pi/agent/agents/` at startup, where pi-subagents discovers it. Existing files are never overwritten, so user customizations survive and retired agent files stay until the user removes them.
 

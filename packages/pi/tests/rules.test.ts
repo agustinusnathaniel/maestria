@@ -91,6 +91,20 @@ describe('createModePromptHandler', () => {
     expect(prompt).toBe('You are an AI assistant.\n\nCORE\n');
   });
 
+  it('gives a pi-subagents child the global rules without the main loop or the mode', () => {
+    const state = createInitialState();
+    state.mode = 'blitz';
+    const child = {
+      ...baseEvent,
+      systemPrompt: 'You are an AI assistant.\n\n<active_agent name="general"/>\n\n# Environment',
+    };
+    const prompt = getSystemPrompt(createModePromptHandler(state)(child, {}));
+    expect(prompt).toContain('## Universal Floors');
+    expect(prompt).not.toContain('## Routing');
+    expect(prompt).not.toContain('Continuation and Delivery');
+    expect(prompt).not.toContain('[MODE: blitz]');
+  });
+
   it('injects the mode marker per keyword', () => {
     const table: { mode: 'fein' | 'sonar' | 'blitz'; marker: string }[] = [
       { marker: '[MODE: fein]', mode: 'fein' },

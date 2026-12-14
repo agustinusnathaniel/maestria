@@ -98,7 +98,7 @@ const toPermissions = (permission: Permission) =>
 export const opencodeAgents = {
   maestria: {
     description: `maestria main loop that investigates, designs, implements, and delivers each outcome, with one blind reviewer for meaningful changes.`,
-    mode: 'all',
+    mode: 'primary',
     permissions: toPermissions({
       bash: Object.fromEntries([...WRITER_BASH, ['* npx --yes skills@latest *', 'allow']]),
       edit: 'allow',
@@ -108,10 +108,7 @@ export const opencodeAgents = {
       question: 'allow',
       read: 'allow',
       skill: 'allow',
-      task: {
-        '*': 'deny',
-        reviewer: 'allow',
-      },
+      task: 'allow',
       todowrite: 'allow',
       webfetch: 'allow',
     }),

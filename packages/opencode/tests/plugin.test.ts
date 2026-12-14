@@ -42,6 +42,13 @@ const load = async (options: unknown = {}) => {
     options,
     permission: { hook: register },
     session: {
+      get: ({ sessionID }: { sessionID: string }) =>
+        sessionID === 'session-unreadable'
+          ? Effect.fail(new Error('session not found'))
+          : Effect.succeed({
+              id: sessionID,
+              parentID: sessionID === 'session-child' ? 'session-test' : undefined,
+            }),
       hook: register,
       prompt: (input: Record<string, unknown>) => {
         prompted.push(input);
@@ -90,12 +97,15 @@ describe('agent transform', () => {
 
     expect([...drafts.keys()].toSorted()).toEqual(['maestria', 'reviewer']);
     const mainLoop = drafts.get('maestria');
-    expect(mainLoop?.mode).toBe('all');
+    expect(mainLoop?.mode).toBe('primary');
     expect(mainLoop?.permissions).toContainEqual({
       action: 'subagent',
       effect: 'allow',
-      resource: 'reviewer',
+      resource: '*',
     });
+    expect(mainLoop?.permissions).not.toContainEqual(
+      expect.objectContaining({ action: 'subagent', effect: 'deny' }),
+    );
     expect(mainLoop?.permissions).toContainEqual({
       action: 'edit',
       effect: 'allow',
@@ -244,6 +254,17 @@ describe('prompt admission', () => {
   });
 });
 
+const systemFor = async (
+  registrations: Registrations,
+  agent: string,
+  sessionID = 'session-test',
+): Promise<string> => {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the hook reads only agent, session, system, and messages.
+  const event = { agent, messages: [], sessionID, system: [] } as unknown as SessionContext;
+  await Effect.runPromise(registrations.context?.(event) ?? Effect.void);
+  return event.system.map((part) => (part.type === 'text' ? part.text : '')).join('\n');
+};
+
 describe('model context', () => {
   it('adds global rules to agent-loop and compaction requests without rewriting history', async () => {
     const { registrations } = await load();
@@ -272,23 +293,26 @@ describe('model context', () => {
 
   it('adds delivery policy only for agents maestria does not bundle', async () => {
     const { registrations } = await load();
-    const systemFor = async (agent: string): Promise<string> => {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the hook reads only agent, system, and messages.
-      const event = {
-        agent,
-        messages: [],
-        sessionID: 'session-test',
-        system: [],
-      } as unknown as SessionContext;
-      await Effect.runPromise(registrations.context?.(event) ?? Effect.void);
-      return event.system.map((part) => (part.type === 'text' ? part.text : '')).join('\n');
-    };
-    const build = await systemFor('build');
-    const reviewer = await systemFor('reviewer');
+    const build = await systemFor(registrations, 'build');
+    const reviewer = await systemFor(registrations, 'reviewer');
     expect(build).toContain('# Continuation and Delivery');
     expect(build).toContain('# Modes');
     expect(reviewer).toContain('# Global Agent Rules');
     expect(reviewer).not.toContain('# Continuation and Delivery');
+  });
+
+  it('leaves delivery policy out of subagent sessions and unreadable sessions', async () => {
+    const { registrations } = await load();
+    const systems = await Promise.all(
+      ['session-child', 'session-unreadable'].map(
+        async (sessionID) => await systemFor(registrations, 'general', sessionID),
+      ),
+    );
+    for (const general of systems) {
+      expect(general).toContain('# Global Agent Rules');
+      expect(general).not.toContain('# Continuation and Delivery');
+      expect(general).not.toContain('# Modes');
+    }
   });
 });
 

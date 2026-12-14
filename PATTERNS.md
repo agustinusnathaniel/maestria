@@ -77,13 +77,13 @@ Every substantial pipeline stage needs three controls:
 
 ### Platform Adaptation
 
-Runtime authority varies by host: OpenCode runs the main loop with writer tools and reviewer-only dispatch; Pi blocks mutation and subagent dispatch only under the research-only mode; Hermes and OMP consume portable methodology skills with host-owned tool authority; and Cursor and Claude Code depend more on host/session permissions. Codex and the portable Agent Plugins package expose advisory review boundaries only, with the consuming client owning enforcement. The adapter must describe the actual tool and context boundaries without assuming stronger enforcement than the runtime provides.
+Runtime authority varies by host: OpenCode runs the main loop with writer tools and open subagent dispatch; Pi blocks mutation and subagent dispatch only under the research-only mode; Hermes and OMP consume portable methodology skills with host-owned tool authority; and Cursor and Claude Code depend more on host/session permissions. Codex and the portable Agent Plugins package expose advisory review boundaries only, with the consuming client owning enforcement. The adapter must describe the actual tool and context boundaries without assuming stronger enforcement than the runtime provides.
 
 How each platform implements this pattern:
 
 | Platform | Primitive | Implementation |
 | --- | --- | --- |
-| **OpenCode** | `task()` subagents | The main loop investigates, designs, implements, and delivers itself with writer tools, and dispatches only `@reviewer`. Each agent is a markdown file with frontmatter permissions. The main loop can read, edit, and run shell commands; the reviewer is read-only. |
+| **OpenCode** | `task()` subagents | The main loop investigates, designs, implements, and delivers itself with writer tools; it may dispatch any subagent, and the directives route review to `@reviewer`. Each agent is a markdown file with frontmatter permissions. The main loop can read, edit, and run shell commands; the reviewer is read-only. |
 | **Kimi Code** | Native plugin agents and commands | The reviewer profile carries role and policy; systemPromptPath supplies primary routing and modes. Named write-tool filters are not shell sandboxes. |
 | **Cursor** | Native profiles, commands, and policy | The reviewer profile and workflow commands use canonical methodology; an always-applied rule activates policy. Root skills are the two utilities and the five bundled methodology skills, never role or command facades. |
 | **Claude Code** | Full native profiles and commands | The reviewer profile contains complete role and policy; a SessionStart hook loads the always-on core, and three native commands carry the modes. Write/Edit exclusions are tool-schema controls; PreToolUse hooks reinforce the git, environment-dump, and generated-file rules. |
