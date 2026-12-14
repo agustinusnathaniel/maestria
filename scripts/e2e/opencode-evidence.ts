@@ -330,7 +330,7 @@ try {
       );
       check(
         'agent modes preserved',
-        agents.every((a) => a.mode === (a.id === 'maestria' ? 'all' : 'subagent')),
+        agents.every((a) => a.mode === (a.id === 'maestria' ? 'primary' : 'subagent')),
       );
       const hasRule = (id: string, action: string, effect: string, resource = '*'): boolean =>
         rows(agents.find((a) => a.id === id)?.permissions ?? []).some(
@@ -339,9 +339,10 @@ try {
       check('reviewer denies edit', hasRule('reviewer', 'edit', 'deny'));
       check('reviewer asks on shell', hasRule('reviewer', 'shell', 'ask'));
       check(
-        'maestria allows edit and delegates only to the reviewer',
+        'maestria allows edit and may dispatch any subagent',
         hasRule('maestria', 'edit', 'allow') &&
-          hasRule('maestria', 'subagent', 'allow', 'reviewer'),
+          hasRule('maestria', 'subagent', 'allow') &&
+          !hasRule('maestria', 'subagent', 'deny'),
       );
     }
     if (route === 'skill') {

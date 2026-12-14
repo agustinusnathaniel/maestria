@@ -1,6 +1,6 @@
 ---
 description: maestria main loop that investigates, designs, implements, and delivers each outcome, with one blind reviewer for meaningful changes.
-mode: all
+mode: primary
 permissions:
   - action: shell
     effect: allow
@@ -105,11 +105,8 @@ permissions:
     effect: allow
     resource: "*"
   - action: subagent
-    effect: deny
-    resource: "*"
-  - action: subagent
     effect: allow
-    resource: reviewer
+    resource: "*"
   - action: todowrite
     effect: allow
     resource: "*"

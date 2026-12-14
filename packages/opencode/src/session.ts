@@ -1,6 +1,7 @@
 import { Effect } from 'effect';
 import type { Scope } from 'effect';
 import type { Plugin } from '@opencode/plugin/effect';
+import type { SessionContext } from '@opencode/plugin/effect/session';
 import { detectMode, MODE_MARKERS, stripKeyword } from '@maestria/shared-mode';
 import type { ModeKeyword } from '@maestria/shared-mode';
 import { formatProjectSection, loadProjectSections } from '@maestria/shared-project-config';
@@ -8,6 +9,29 @@ import type { Bundle } from '@/bundle.js';
 
 export const withMode = (bundle: Bundle, mode: ModeKeyword, text: string): string =>
   `${bundle.modes[mode].template}\n\n${text}`;
+
+// A session with a parent is a subagent; delivery belongs to the session that dispatched it.
+// An unreadable session counts as a child, so a failed lookup never grants autonomous delivery.
+const childSessionCheck = (ctx: Pick<Plugin.Context, 'session'>) => {
+  const known = new Map<string, boolean>();
+  return (sessionID: SessionContext['sessionID']): Effect.Effect<boolean> => {
+    const cached = known.get(sessionID);
+    if (cached !== undefined) {
+      return Effect.succeed(cached);
+    }
+    return ctx.session.get({ sessionID }).pipe(
+      Effect.map((info) => info.parentID !== undefined && info.parentID !== null),
+      Effect.tap((child) => Effect.sync(() => known.set(sessionID, child))),
+      Effect.tapError((cause) =>
+        Effect.logWarning(
+          '[maestria] Could not read the session; leaving out delivery policy',
+          cause,
+        ),
+      ),
+      Effect.orElseSucceed(() => true),
+    );
+  };
+};
 
 export const registerSessionHooks = (
   ctx: Pick<Plugin.Context, 'location' | 'session'>,
@@ -47,11 +71,13 @@ export const registerSessionHooks = (
       }),
     );
 
+    const isChildSession = childSessionCheck(ctx);
+
     for (const name of ['context', 'compaction'] as const) {
       yield* ctx.session.hook(name, (event) =>
-        Effect.sync(() => {
+        Effect.gen(function* addSystemPolicy() {
           event.system.push({ text: bundle.rules, type: 'text' });
-          if (!bundle.agents.has(event.agent)) {
+          if (!bundle.agents.has(event.agent) && !(yield* isChildSession(event.sessionID))) {
             event.system.push({ text: bundle.delivery, type: 'text' });
           }
           // Read per request so edits apply without a reload; unusable files throw and block dispatch.

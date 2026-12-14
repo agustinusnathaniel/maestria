@@ -197,8 +197,7 @@ const sectionPermissionNarrowing = (): void => {
   ];
   const allows: EvidenceCheck[] = [
     check('maestria allows edits', other('maestria.md').edit === 'allow'),
-    check('maestria delegates only to the reviewer', task('maestria.md').reviewer === 'allow'),
-    check('maestria denies open task routing', task('maestria.md')['*'] === 'deny'),
+    check('maestria may dispatch any subagent', task('maestria.md')['*'] === 'allow'),
   ];
   sections.push({
     checks: [...denies, ...allows, ...restoredReconChecks(bash), ...stillDeniedReconChecks(bash)],
