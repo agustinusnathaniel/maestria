@@ -127,7 +127,7 @@ describe('maestria presets on the real DeepSeek Harness system prompt', () => {
 });
 
 describe('maestria guard on tools/pre-execute', () => {
-  it('denies hook bypasses and asks before commits to a protected branch', async () => {
+  it('denies hook bypasses and asks before protected-branch commits and environment dumps', async () => {
     await expect(decide('bash', { command: 'git commit --no-verify -m x' })).resolves.toMatchObject(
       { kind: 'deny' },
     );
@@ -135,6 +135,7 @@ describe('maestria guard on tools/pre-execute', () => {
       kind: 'ask',
       reason: expect.stringContaining('main') as unknown,
     });
+    await expect(decide('bash', { command: 'env' })).resolves.toMatchObject({ kind: 'ask' });
     await expect(decide('bash', { command: 'git status' })).resolves.toEqual({ kind: 'allow' });
   });
 

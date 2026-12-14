@@ -20,6 +20,12 @@ export const installTargets: InstallTarget[] = [
   },
   { href: '/pi/', id: 'pi', name: 'Pi', via: '@maestria/pi, a native extension' },
   {
+    href: '/deepseek/',
+    id: 'deepseek',
+    name: 'DeepSeek Harness',
+    via: '@maestria/deepseek, a native bundle',
+  },
+  {
     href: '/agent-plugins/installation/#claude-code',
     id: 'claude-code',
     name: 'Claude Code',

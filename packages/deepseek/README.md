@@ -19,7 +19,7 @@ Both install into the shipped `web` profile, the one that mounts agent presets. 
 ## What It Provides
 
 - **The `maestria` agent preset** - the standard coding agent's tools with maestria's main loop as its persona and the global rules as a system-prompt section. Project-root `.maestria/workflow.md` and `.maestria/rules.md` are read into the context on every turn.
-- **Guards** - before each `bash`, `edit`, or `write` call, the shared maestria hook policy denies git hook bypasses (`--no-verify`, a one-off `core.hooksPath`) and asks, through DeepSeek Harness's own approval prompt, before commits or pushes to protected branches, force pushes, discarding work, edits to generated files, and email addresses in commit or PR text.
+- **Guards** - before each `bash`, `edit`, or `write` call, the shared maestria hook policy denies git hook bypasses (`--no-verify`, a one-off `core.hooksPath`) and asks, through DeepSeek Harness's own approval prompt, before commits or pushes to protected branches, force pushes, discarding work, commands that dump the whole environment, edits to generated files, and email addresses in commit or PR text.
 - **The reviewer** - the `maestria_reviewer` tool starts a child on the `maestria-reviewer` preset, which mounts only read, search, and skill tools: no shell, edit, write, or delegation tool. Its answer returns to the main loop when it settles.
 - **Skills** - the `fein`, `sonar`, and `blitz` workflow modes and maestria's method skills (`recon`, `architecture-plan`, `diagnose`, `implement`, `docs-update`, `create-pull-request`, `handoff`, `review-loop`).
 

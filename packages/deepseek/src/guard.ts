@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import {
   classifyEmailScan,
+  classifyEnvDump,
   classifyGeneratedEdit,
   classifyGitSafety,
   editTargets,
@@ -60,7 +61,11 @@ export const classifyCall = (name: string, args: unknown, cwd: string): Decision
       return { reason: '', verdict: 'allow' };
     }
     const context: ShellContext = { currentBranch: branchIn(cwd), readFile: readIn(cwd) };
-    return strictest([classifyGitSafety(command, context), classifyEmailScan(command, context)]);
+    return strictest([
+      classifyGitSafety(command, context),
+      classifyEnvDump(command),
+      classifyEmailScan(command, context),
+    ]);
   }
   if (name === 'edit' || name === 'write') {
     return classifyGeneratedEdit(editTargets(args), readIn(cwd));
