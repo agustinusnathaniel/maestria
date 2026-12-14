@@ -1,5 +1,11 @@
 # maestria
 
+## 0.19.1
+
+### Patch Changes
+
+- [#484](https://github.com/agustinusnathaniel/maestria/pull/484) [`e4621f4`](https://github.com/agustinusnathaniel/maestria/commit/e4621f413f9c89e3cafacdba3102a20291ab9f5e) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - `maestria install codex` and `maestria update codex` now stage the plugin so Codex loads its hooks. Codex skips plugin hooks for a package whose root `plugin.json` declares the Agent Plugins schema, so it previously ran none of maestria's hooks (project context, the environment-dump, generated-file, and email gates, and the reviewer guard). The published package keeps the schema that portable hosts such as Hermes require.
+
 ## 0.19.0
 
 ### Minor Changes

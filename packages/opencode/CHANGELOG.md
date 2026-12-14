@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0
+
+### Minor Changes
+
+- [#484](https://github.com/agustinusnathaniel/maestria/pull/484) [`e4621f4`](https://github.com/agustinusnathaniel/maestria/commit/e4621f413f9c89e3cafacdba3102a20291ab9f5e) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - maestria no longer asks about git commands. The git-safety guard (commits or pushes to protected branches, force pushes, commands that discard work, and hook bypasses) is removed on every host, so git approval is only your host's permission setting. The environment-dump, generated-file, and email gates stay. On OpenCode the environment-dump guard now also catches a dump inside a pipeline or command list, which it previously missed.
+
 ## 0.19.0
 
 ### Minor Changes
