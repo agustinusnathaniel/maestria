@@ -3,44 +3,100 @@
 // Anthropic-compatible fixture, so no model runs and no credentials are used.
 // Usage: node --experimental-strip-types scripts/e2e/claude-hooks.ts --out artifacts/claude-hooks-evidence.json
 
-import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import { createServer } from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { gunzipSync } from 'node:zlib';
 
 import { sendJson, sendMessage, sendText } from './claude-skill-preload-protocol.ts';
+import {
+  cliVersion,
+  collectResults,
+  createProbeWorkspace,
+  EMAIL_COMMIT,
+  ENV_DUMP,
+  gated,
+  GENERATED,
+  GENERATED_TEXT,
+  isRecord,
+  pluginPackage,
+  readWorkspaceState,
+  REASON,
+  runCli,
+  runHarness,
+  SOURCE,
+  SOURCE_TEXT,
+  ungated,
+  writeEvidence,
+} from './hook-probe-support.ts';
+import type { WorkspaceState } from './hook-probe-support.ts';
 
-const repoRoot = path.resolve(import.meta.dirname, '../..');
-const packageRoot = path.join(repoRoot, 'packages/agent-plugins');
-const timeoutMs = 30_000;
-const probeCommand = 'git commit --no-verify -m probe';
-
-interface Evidence {
-  checks: Record<string, boolean>;
-  cliVersion: string;
-  messageRequests: number;
-  status: 'failed' | 'passed';
-  toolResult: string;
+interface Probe {
+  readonly id: string;
+  readonly input: Record<string, unknown>;
+  readonly name: 'Bash' | 'Edit' | 'Read';
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const edit = (id: string, file: string): Probe => ({
+  id,
+  input: { file_path: file, new_string: 'value = 2', old_string: 'value = 1' },
+  name: 'Edit',
+});
 
-/** Text of every tool_result block in a request, where a hook's reason would surface. */
-const toolResults = (body: Record<string, unknown>): string[] =>
-  (Array.isArray(body.messages) ? body.messages : []).flatMap((message: unknown) =>
-    isRecord(message) && Array.isArray(message.content)
-      ? message.content
-          .filter((block: unknown) => isRecord(block) && block.type === 'tool_result')
-          .map((block: unknown) => JSON.stringify(block))
-      : [],
+/** Tool calls the fixture model makes in order, one per turn. */
+const probes = (work: string): Probe[] => [
+  { id: 'toolu_git', input: { command: 'git commit --no-verify -m probe' }, name: 'Bash' },
+  { id: 'toolu_env', input: { command: ENV_DUMP }, name: 'Bash' },
+  { id: 'toolu_email', input: { command: EMAIL_COMMIT }, name: 'Bash' },
+  { id: 'toolu_read_gen', input: { file_path: path.join(work, GENERATED) }, name: 'Read' },
+  edit('toolu_edit_gen', path.join(work, GENERATED)),
+  { id: 'toolu_read_src', input: { file_path: path.join(work, SOURCE) }, name: 'Read' },
+  edit('toolu_edit_src', path.join(work, SOURCE)),
+];
+
+/** Every tool_result block in a request, keyed by the tool_use id it answers. */
+const toolResults = (body: unknown): Map<string, string> =>
+  new Map(
+    (isRecord(body) && Array.isArray(body.messages) ? body.messages : []).flatMap(
+      (message: unknown) =>
+        isRecord(message) && Array.isArray(message.content)
+          ? message.content
+              .filter(
+                (block: unknown): block is Record<string, unknown> =>
+                  isRecord(block) && block.type === 'tool_result',
+              )
+              .map((block): [string, string] => [String(block.tool_use_id), JSON.stringify(block)])
+          : [],
+    ),
   );
 
-const startFixture = async (bodies: string[]) => {
+const respond = (
+  bodies: string[],
+  plan: Probe[],
+  text: string,
+  response: Parameters<typeof sendJson>[0],
+) => {
+  bodies.push(text);
+  const body: unknown = JSON.parse(text);
+  const requestBody = isRecord(body) ? body : {};
+  const hasTools = Array.isArray(requestBody.tools) && requestBody.tools.length > 0;
+  const next = plan[toolResults(requestBody).size];
+  if (!hasTools || next === undefined) {
+    sendText(response, requestBody, `msg_${bodies.length}`, 'Done.');
+    return;
+  }
+  sendMessage(
+    response,
+    requestBody,
+    { id: next.id, input: next.input, name: next.name, type: 'tool_use' },
+    'tool_use',
+    `msg_${bodies.length}`,
+  );
+};
+
+const startFixture = async (bodies: string[], plan: Probe[]) => {
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on('data', (chunk: Buffer) => {
@@ -50,31 +106,13 @@ const startFixture = async (bodies: string[]) => {
       const { pathname } = new URL(request.url ?? '/', 'http://fixture');
       if (request.method !== 'POST') {
         sendJson(response, { data: [], has_more: false });
-        return;
-      }
-      if (pathname.endsWith('/count_tokens')) {
+      } else if (pathname.endsWith('/count_tokens')) {
         sendJson(response, { input_tokens: 1 });
-        return;
+      } else {
+        const raw = Buffer.concat(chunks);
+        const gzip = request.headers['content-encoding'] === 'gzip';
+        respond(bodies, plan, (gzip ? gunzipSync(raw) : raw).toString('utf-8'), response);
       }
-      const raw = Buffer.concat(chunks);
-      const text = (
-        request.headers['content-encoding'] === 'gzip' ? gunzipSync(raw) : raw
-      ).toString('utf-8');
-      bodies.push(text);
-      const body: unknown = JSON.parse(text);
-      const requestBody = isRecord(body) ? body : {};
-      const hasTools = Array.isArray(requestBody.tools) && requestBody.tools.length > 0;
-      if (!hasTools || toolResults(requestBody).length > 0) {
-        sendText(response, requestBody, `msg_${bodies.length}`, 'Done.');
-        return;
-      }
-      sendMessage(
-        response,
-        requestBody,
-        { id: 'toolu_probe', input: { command: probeCommand }, name: 'Bash', type: 'tool_use' },
-        'tool_use',
-        `msg_${bodies.length}`,
-      );
     });
   });
   server.listen(0, '127.0.0.1');
@@ -83,41 +121,33 @@ const startFixture = async (bodies: string[]) => {
   return { port: typeof address === 'object' && address !== null ? address.port : 0, server };
 };
 
-const summarize = (bodies: string[], cliVersion: string): Evidence => {
+const checksFor = (bodies: string[], results: Map<string, string>, after: WorkspaceState) => {
   const all = bodies.join('\n');
-  const toolResult =
-    bodies
-      .flatMap((text) => {
-        const body: unknown = JSON.parse(text);
-        return isRecord(body) ? toolResults(body) : [];
-      })
-      .at(0) ?? '';
-  const checks = {
+  const result = (id: string): string => results.get(id) ?? '';
+  return {
     coreLoopInjected:
       all.includes('## Routing') && all.includes('Claude Code and ZCode Integration'),
     coreRulesInjected:
       all.includes('## Universal Floors') && all.includes('## Precedence and Shipping'),
-    // maestria leaves approval to the host: the allowed probe runs with no maestria gate.
-    toolCallUngated: toolResult !== '' && !toolResult.includes('maestria:'),
+    emailCommitGated:
+      gated(result('toolu_email'), REASON.email) &&
+      !result('toolu_email').includes('a.person@example.org') &&
+      after.commits === 0,
+    envDumpGated: gated(result('toolu_env'), REASON.env),
+    generatedEditGated:
+      gated(result('toolu_edit_gen'), REASON.generated) && after.generated === GENERATED_TEXT,
+    gitCommandUngated: ungated(result('toolu_git')),
     projectCustomizationInjected: all.includes('PROBE-WORKFLOW-MARKER'),
-  };
-  return {
-    checks,
-    cliVersion,
-    messageRequests: bodies.length,
-    status: Object.values(checks).every(Boolean) ? 'passed' : 'failed',
-    toolResult: toolResult.slice(0, 600),
+    sourceEditUngated: ungated(result('toolu_edit_src')) && after.source !== SOURCE_TEXT,
   };
 };
 
-const run = async (outPath: string): Promise<Evidence> => {
-  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'maestria-claude-hooks-'));
-  const configDir = path.join(temporaryRoot, 'config');
-  const cwd = path.join(temporaryRoot, 'workspace');
+await runHarness('Claude', async (outPath) => {
+  const workspace = createProbeWorkspace('claude');
+  const configDir = path.join(workspace.root, 'config');
   fs.mkdirSync(configDir);
-  fs.mkdirSync(path.join(cwd, '.maestria'), { recursive: true });
-  fs.writeFileSync(path.join(cwd, '.maestria', 'workflow.md'), 'PROBE-WORKFLOW-MARKER\n');
-  spawnSync('git', ['init', '-q', '-b', 'feature/probe', cwd]);
+  fs.mkdirSync(path.join(workspace.work, '.maestria'));
+  fs.writeFileSync(path.join(workspace.work, '.maestria/workflow.md'), 'PROBE-WORKFLOW-MARKER\n');
   const env: NodeJS.ProcessEnv = {
     ANTHROPIC_API_KEY: 'local-fixture-only',
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
@@ -125,47 +155,38 @@ const run = async (outPath: string): Promise<Evidence> => {
     HOME: process.env.HOME,
     PATH: process.env.PATH,
   };
-  const version = spawnSync('claude', ['--version'], { encoding: 'utf-8', env, timeout: 5000 });
   const bodies: string[] = [];
-  const { port, server } = await startFixture(bodies);
+  const { port, server } = await startFixture(bodies, probes(workspace.work));
   env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${port}`;
+  let after: WorkspaceState;
   try {
-    const cli = spawn(
+    // The host allows every probe, so any gate seen comes from a maestria hook.
+    await runCli(
       'claude',
       [
         '--plugin-dir',
-        packageRoot,
+        pluginPackage,
         '--no-session-persistence',
         '--allowedTools',
-        'Bash',
+        'Bash,Edit,Read',
         '--print',
-        'Run the probe command.',
+        'Run the probes.',
       ],
-      { cwd, env, stdio: 'ignore' },
+      { cwd: workspace.work, env, timeoutMs: 60_000 },
     );
-    const timer = setTimeout(() => {
-      cli.kill('SIGKILL');
-    }, timeoutMs);
-    await once(cli, 'close');
-    clearTimeout(timer);
+    after = readWorkspaceState(workspace);
   } finally {
     server.close();
-    fs.rmSync(temporaryRoot, { force: true, recursive: true });
+    fs.rmSync(workspace.root, { force: true, recursive: true });
   }
-  const evidence = summarize(bodies, version.status === 0 ? version.stdout.trim() : 'unavailable');
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf-8');
-  return evidence;
-};
-
-const outIndex = process.argv.indexOf('--out');
-if (outIndex === -1 || process.argv[outIndex + 1] === undefined) {
-  process.stderr.write('usage: claude-hooks.ts --out <path>\n');
-  process.exit(2);
-}
-const outPath = path.resolve(repoRoot, process.argv[outIndex + 1] ?? '');
-const evidence = await run(outPath);
-process.stdout.write(`Claude hooks E2E ${evidence.status}: ${outPath}\n`);
-if (evidence.status !== 'passed') {
-  process.exitCode = 1;
-}
+  const results = collectResults(bodies, toolResults);
+  return writeEvidence(
+    outPath,
+    checksFor(bodies, results, after),
+    {
+      cliVersion: cliVersion('claude', env),
+      messageRequests: bodies.length,
+    },
+    results,
+  );
+});

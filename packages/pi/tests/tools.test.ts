@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 import type { Mock } from 'vite-plus/test';
 
 import { createInitialState } from '@/state.js';
-import { DANGEROUS_PATTERNS, installToolInterceptors } from '@/tools.js';
+import { createUserBashGuard, DANGEROUS_PATTERNS, installToolInterceptors } from '@/tools.js';
 import type { ToolApi, ToolCallHandler, ToolCallResult } from '@/tools.js';
 
 interface MockPi {
@@ -365,22 +365,44 @@ describe('installToolInterceptors', () => {
   });
 });
 
-describe('shell permissions', () => {
-  it('leaves git and environment commands to the host without asking', async () => {
-    const pi = createMockPi();
-    install(pi, createInitialState());
-    expect(pi.on.mock.calls.map(([event]: unknown[]) => event)).toEqual(['tool_call']);
+const runBash = async (command: string, ctx: Parameters<ToolCallHandler>[1]) => {
+  const pi = createMockPi();
+  install(pi, createInitialState());
+  return await getHandler(pi)({ input: { command }, toolName: 'bash' }, ctx);
+};
+
+describe('environment-dump guard', () => {
+  it('asks before a whole-environment dump and honors the answer', async () => {
+    const approve = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+    expect(await runBash('printenv', { hasUI: true, ui: { confirm: approve } })).toBeUndefined();
+    expect(approve).toHaveBeenCalledOnce();
+    const decline = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
+    const declined = await runBash('env | grep TOKEN', { hasUI: true, ui: { confirm: decline } });
+    expect(getBlockedResult(declined).reason).toContain('printenv NAME');
+    expect(await runBash('printenv HOME', { hasUI: false })).toBeUndefined();
+  });
+
+  it('blocks with an approval message when the session has no UI', async () => {
+    const result = await runBash('export -p', { hasUI: false });
+    expect(getBlockedResult(result).reason).toContain("needs the user's explicit approval");
+  });
+
+  it('guards the user own shell commands, returning the reason instead of running', async () => {
+    const guard = createUserBashGuard();
+    expect(await guard({ command: 'printenv HOME' }, {})).toBeUndefined();
+    const blocked = await guard({ command: 'env' }, { hasUI: false });
+    expect(blocked).toMatchObject({ result: { exitCode: 1 } });
+    expect(JSON.stringify(blocked)).toContain('prints the whole environment');
+  });
+
+  it('leaves git commands to the host without asking', async () => {
     const confirm = vi.fn<() => Promise<boolean>>().mockResolvedValue(false);
     const results = await Promise.all(
-      ['git push --force', 'git reset --hard', 'printenv'].map(
-        async (command) =>
-          await getHandler(pi)(
-            { input: { command }, toolName: 'bash' },
-            { hasUI: true, ui: { confirm } },
-          ),
+      ['git push --force origin main', 'git reset --hard'].map(
+        async (command) => await runBash(command, { hasUI: true, ui: { confirm } }),
       ),
     );
-    expect(results).toEqual([undefined, undefined, undefined]);
+    expect(results).toEqual([undefined, undefined]);
     expect(confirm).not.toHaveBeenCalled();
   });
 });

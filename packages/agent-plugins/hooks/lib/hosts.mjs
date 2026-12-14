@@ -1,9 +1,14 @@
-// Host adapters for maestria's hook jobs: read each host's stdin payload and write its output
+// Host adapters for maestria's hook jobs: read each host's stdin payload and write its decision
 // format. `claude` covers Claude Code and ZCode, which share hooks/hooks.json and its output.
+import { closeSync, openSync, readFileSync, readSync } from 'node:fs';
+import path from 'node:path';
 
 /** @typedef {Record<string, unknown>} HookInput */
+/** @typedef {{ readonly reason: string, readonly verdict: 'allow' | 'ask' | 'block' }} Decision */
 
-export const HOSTS = new Set(['claude', 'codex', 'cursor', 'devin']);
+export const HOSTS = new Set(['claude', 'codex', 'cursor', 'devin', 'kimi']);
+
+const HEAD_BYTES = 4096;
 
 /**
  * @param {unknown} value - parsed JSON
@@ -49,21 +54,108 @@ export const sessionDirectory = (input) => {
   );
 };
 
+/**
+ * @param {HookInput} input - the hook payload
+ * @returns {string} the shell command a tool or shell hook is about to run
+ */
+export const shellCommand = (input) => {
+  const toolInput = input.tool_input;
+  return (
+    nonEmpty(input.command) ?? (isRecord(toolInput) ? nonEmpty(toolInput.command) : undefined) ?? ''
+  );
+};
+
+/**
+ * @param {string} cwd - the session's project directory
+ * @returns {{ readFile: (file: string) => string | undefined }} lookups for the email scan
+ */
+export const shellContext = (cwd) => ({
+  readFile: (file) => {
+    /** @type {string | undefined} */
+    let text;
+    try {
+      text = readFileSync(path.resolve(cwd, file), 'utf-8');
+    } catch {
+      // Unreadable files contribute no text.
+    }
+    return text;
+  },
+});
+
+/**
+ * The first few kilobytes of a file, or undefined when it does not exist yet.
+ * @param {string} cwd - the session's project directory
+ * @returns {(file: string) => string | undefined} a reader for a file's head
+ */
+export const readHeadIn = (cwd) => (file) => {
+  /** @type {number | undefined} */
+  let descriptor;
+  /** @type {string | undefined} */
+  let head;
+  try {
+    descriptor = openSync(path.resolve(cwd, file), 'r');
+    const buffer = Buffer.alloc(HEAD_BYTES);
+    head = buffer.toString('utf-8', 0, readSync(descriptor, buffer, 0, HEAD_BYTES, 0));
+  } catch {
+    // A file that does not exist yet has no head.
+  } finally {
+    if (descriptor !== undefined) {
+      closeSync(descriptor);
+    }
+  }
+  return head;
+};
+
 /** @param {unknown} value - the JSON response for the host */
 const print = (value) => {
   process.stdout.write(`${JSON.stringify(value)}\n`);
 };
 
+const NEEDS_APPROVAL =
+  "It needs the user's explicit approval and this host cannot ask for it: stop, ask the user, and continue only if they approve.";
+
 /**
- * Deny a tool call with a reason the model sees, in the Claude Code and Codex `PreToolUse` format.
- * @param {string} reason - why the call is denied
+ * Report a tool decision. Hosts or events without an ask decision turn ask into block with a
+ * message that approval is needed; `askable` is false for Cursor's preToolUse, which does not
+ * enforce ask.
+ * @param {string} host - the host adapter name
+ * @param {Decision} decision - the policy decision
+ * @param {{ askable?: boolean }} [options] - whether this host and event can ask the user
  */
-export const denyTool = (reason) => {
+export const respondToTool = (
+  host,
+  decision,
+  { askable = host === 'claude' || host === 'cursor' } = {},
+) => {
+  const verdict = decision.verdict === 'ask' && !askable ? 'block' : decision.verdict;
+  const reason =
+    verdict === decision.verdict
+      ? `maestria: ${decision.reason}.`
+      : `maestria: ${decision.reason}. ${NEEDS_APPROVAL}`;
+  if (host === 'cursor') {
+    print(
+      verdict === 'allow'
+        ? { permission: 'allow' }
+        : {
+            agent_message: reason,
+            permission: verdict === 'ask' ? 'ask' : 'deny',
+            user_message: reason,
+          },
+    );
+    return;
+  }
+  if (verdict === 'allow') {
+    return;
+  }
+  if (host === 'devin') {
+    print({ decision: 'block', reason });
+    return;
+  }
   print({
     hookSpecificOutput: {
-      hookEventName: 'PreToolUse',
-      permissionDecision: 'deny',
-      permissionDecisionReason: `maestria: ${reason}.`,
+      ...(host === 'kimi' ? {} : { hookEventName: 'PreToolUse' }),
+      permissionDecision: verdict === 'ask' ? 'ask' : 'deny',
+      permissionDecisionReason: reason,
     },
   });
 };
@@ -82,7 +174,8 @@ export const respondWithContext = (host, text) => {
 };
 
 /**
- * Run a hook job for the host named in argv. A failing job never blocks the session.
+ * Run a hook job for the host named in argv. A failing job never blocks the session: hooks
+ * reinforce the rules, which still apply when a hook does not run.
  * @param {(host: string, input: HookInput, args: string[]) => void} job - the hook job
  */
 export const runJob = async (job) => {
@@ -97,5 +190,8 @@ export const runJob = async (job) => {
     process.stderr.write(
       `maestria hook: ${error instanceof Error ? error.message : String(error)}\n`,
     );
+    if (host === 'cursor') {
+      print({ permission: 'allow' });
+    }
   }
 };

@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@maestria/core": "workspace:*",
+    "@maestria/shared-hook-policy": "workspace:*",
     "@maestria/shared-mode": "workspace:*",
     "@maestria/shared-project-config": "workspace:*",
     "@types/node": "catalog:",

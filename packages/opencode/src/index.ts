@@ -3,6 +3,7 @@ import { Effect, Option, Schema } from 'effect';
 import { Plugin } from '@opencode/plugin/effect';
 import { MODE_KEYWORDS } from '@maestria/shared-mode';
 import { loadBundle } from '@/bundle.js';
+import { registerShellGuard } from '@/shell-guard.js';
 import { registerSessionHooks, withMode } from '@/session.js';
 
 const Options = Schema.Struct({
@@ -68,6 +69,7 @@ export default Plugin.define({
       });
 
       yield* registerSessionHooks(ctx, bundle, disabledKeywords);
+      yield* registerShellGuard(ctx);
     }),
   id: 'maestria',
 });

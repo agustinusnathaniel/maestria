@@ -25,6 +25,7 @@ Uninstall via `pnpx maestria@latest uninstall pi`. The `@gotgenes/pi-subagents` 
 - **Compaction preservation** - session state survives compaction with structured summaries.
 - **Subagent dispatch** - dispatch of the reviewer for independent blind review via the `@gotgenes/pi-subagents` peer package.
 - **Maker/checker split** - `/review` mode blocks destructive tools where Pi supports it.
+- **Environment-dump guard** - asks before a shell command prints the whole environment (`env` or `printenv` alone, a bare `set`, `export -p`), for agent and `!` shell commands alike; without a UI it blocks with a message that approval is needed.
 - **Root project customization** - `.maestria/workflow.md` then `.maestria/rules.md` from the session directory, injected every turn as subordinate guidance (never waives safety, authorization, or host permissions).
 
 ## Root Project Customization
