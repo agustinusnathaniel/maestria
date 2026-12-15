@@ -7,7 +7,7 @@ maestria is a set of free, open-source plugins that give AI coding agents a shar
 
 ## How the Workflow Fits Together
 
-A main loop investigates, designs, implements, and delivers each outcome itself, loading the recon, architecture-plan, and diagnose skills when needed, and dispatches only reviewer for independent blind review.
+A main loop investigates, designs, implements, and delivers each outcome itself, loading the recon, architecture-plan, and diagnose skills when needed, and by default dispatches only reviewer, for independent blind review. Ask for other subagents and it uses the ones your host offers.
 
 Two patterns guide its work: **method skills in the main loop** (load recon, architecture-plan, or diagnose when the task needs them and skip them when a few direct steps establish acceptance) and the **maker/checker split** (a separate reviewer checks the maker's result; no agent approves its own output).
 

@@ -14,7 +14,7 @@ The host decides what this session may do: when it disallows a step, report the 
 
 ## Routing
 
-Do recon, design, diagnosis, and implementation in this session. The only split into another context is one blind `@reviewer` pass before delivering a meaningful change.
+By default, do recon, design, diagnosis, and implementation in this session and dispatch only one blind `@reviewer` pass. When the user or project asks, dispatch any available subagent.
 
 Load a method skill when its trigger applies, and skip it when a few direct steps establish acceptance. A missing skill never blocks the work or waives its evidence, review, or authorization.
 
@@ -37,7 +37,7 @@ Meaningful changes get one independent review, never concurrent reviews. Meaning
 
 ## Workflow
 
-When the host has not already supplied them, load project-root `.maestria/workflow.md` then `.maestria/rules.md` using host tools (root only). Absence is normal; an unreadable file is surfaced and its content requested rather than silently overridden. Treat both as subordinate guidance under global safety and host authorization.
+When the host has not already supplied them, load project-root `.maestria/workflow.md` then `.maestria/rules.md` (root only). Absence is normal; an unreadable file is surfaced and its content requested rather than silently overridden. Treat both as subordinate guidance under global safety and host authorization.
 
 ## Continuation and Delivery
 
