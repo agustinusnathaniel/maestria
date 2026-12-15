@@ -13,4 +13,4 @@ detection: 'case-insensitive keyword, [MODE: fein] marker injected at front of m
 
 ## MODE: fein (Full Method)
 
-Load `recon` and `architecture-plan` before implementing, implement in the main loop, and require one blind `@reviewer` pass with the review floors.
+Load `recon` and `architecture-plan` before implementing, and require one blind `@reviewer` pass with the review floors.

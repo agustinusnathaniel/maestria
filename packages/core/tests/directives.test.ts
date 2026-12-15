@@ -312,7 +312,8 @@ describe('canonical directive behavioral contracts', () => {
     expect(mainLoop).toMatch(/redo delegated work/iu);
     expect(mainLoop).not.toMatch(/delegate it to the permitted specialist/iu);
     expect(mainLoop).toMatch(/do recon, design, diagnosis, and implementation in this session/iu);
-    expect(mainLoop).toMatch(/only split into another context/iu);
+    expect(mainLoop).toMatch(/by default, do recon/iu);
+    expect(mainLoop).toMatch(/user or project asks, dispatch any available subagent/iu);
     expect(mainLoop).toMatch(/one blind `@reviewer` pass/iu);
 
     // Durable concepts, not prose inventory: both files, root-only order,

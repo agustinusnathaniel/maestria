@@ -25,7 +25,7 @@ Coming from OpenCode V1: V2 ignores the V1 `plugin` array, so add the package wi
 
 ## What It Provides
 
-- **Agents**: `maestria` (a primary agent: the main loop that investigates, designs, implements, and delivers, and may dispatch any subagent) plus `reviewer` for independent review, each with its own permission rules.
+- **Agents**: `maestria` (a primary agent: the main loop that investigates, designs, implements, and delivers, and dispatches any subagent you ask for) plus `reviewer` for independent review, each with its own permission rules.
 - **Global rules**: added to every agent-loop and compaction request. Delivery ownership (workflow modes, autonomous commit, push, and PR, and PR slicing) lives in the `maestria` agent; the plugin also adds it for OpenCode's own primary agents such as `build` and `plan`. Subagent sessions (any session with a parent, such as `general` or `explore` dispatched by the main session) and the reviewer go without it, so delivery stays with the session that dispatched them.
 - **Workflow modes**: the full method, research-only, and fast modes as slash commands or bare keywords (see `ModeKeyword` in `packages/shared/mode/src/index.ts`).
 - **Skills**: the method skills the main loop's skill map names (`recon`, `architecture-plan`, `diagnose`, `implement`, `docs-update`, `create-pull-request`, `review-loop`) plus `handoff`. A project skill with the same ID takes precedence.

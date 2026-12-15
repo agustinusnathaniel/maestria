@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-10-28). Confidence: medium. Amended 2026-10-28: the main agent is named `maestria` (formerly `orchestrator`), and its canonical source is `specialists/main-loop.md`. Amended 2026-11-03 by [CORE-036](ADR-CORE-036-always-on-core-and-skill-map.md): implementation judgment moved to the `implement` skill, with an always-on skill map line and its text embedded in the reviewer profile. Amended 2026-12-14: OpenCode's main agent may dispatch any subagent ([OC-001](../opencode/ADR-OC-001-tool-permission-design.md)).
+Accepted (2026-10-28). Confidence: medium. Amended 2026-10-28: the main agent is named `maestria` (formerly `orchestrator`), and its canonical source is `specialists/main-loop.md`. Amended 2026-11-03 by [CORE-036](ADR-CORE-036-always-on-core-and-skill-map.md): implementation judgment moved to the `implement` skill, with an always-on skill map line and its text embedded in the reviewer profile. Amended 2026-12-14: OpenCode's main agent may dispatch any subagent ([OC-001](../opencode/ADR-OC-001-tool-permission-design.md)). Amended 2026-12-15: reviewer-only dispatch is the default, not a limit; the main loop dispatches other subagents when the user or project asks.
 
 ## Context
 
@@ -20,11 +20,11 @@ The evidence is limited: one eval host and model, small samples, outcome saturat
 
 ## Decision
 
-On every host, the main session is a main loop: it does recon, design, implementation, and delivery itself, loading the `recon`, `architecture-plan`, and `diagnose` method skills when a task needs them, and its routing sends only `@reviewer` work to another context, for an independent blind review of meaningful changes. `@adventurer`, `@architect`, and `@builder` are removed.
+On every host, the main session is a main loop: it does recon, design, implementation, and delivery itself, loading the `recon`, `architecture-plan`, and `diagnose` method skills when a task needs them, and by default its routing sends only `@reviewer` work to another context, for an independent blind review of meaningful changes. When the user or project asks for subagents, it dispatches any the host offers; the first wording named the reviewer pass as the only split, and an OpenCode session refused a direct request for subagents because of it. `@adventurer`, `@architect`, and `@builder` are removed.
 
 Content from the removed roles that applies to every change moves into always-on rules (`rules.md` Implementation Judgment), because skills are often not loaded; on-demand method moves into the `recon` and `architecture-plan` skills; handoff formats for the next agent are dropped.
 
-Host enforcement follows: OpenCode's main agent gets the writer tool set and may dispatch any subagent, so the reviewer-only routing is directive policy there, not a permission; Pi no longer blocks main-session edits under a mode and blocks mutation and dispatch only under `sonar`; native profiles on Claude Code, Cursor, Codex, Kimi, OMP, and Pi ship only the reviewer.
+Host enforcement follows: OpenCode's main agent gets the writer tool set and may dispatch any subagent, so the reviewer-only default is directive policy there, not a permission; Pi no longer blocks main-session edits under a mode and blocks mutation and dispatch only under `sonar`; native profiles on Claude Code, Cursor, Codex, Kimi, OMP, and Pi ship only the reviewer.
 
 ## Consequences
 

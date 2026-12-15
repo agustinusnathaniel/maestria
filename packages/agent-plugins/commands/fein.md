@@ -8,7 +8,7 @@ description: Full method - recon, design, implement, review
 
 ## MODE: fein (Full Method)
 
-Load `recon` and `architecture-plan` before implementing, implement in the main loop, and require one blind `@reviewer` pass with the review floors.
+Load `recon` and `architecture-plan` before implementing, and require one blind `@reviewer` pass with the review floors.
 
 Preserve the user's goal, constraints, and arguments. Apply this workflow to the following request:
 

@@ -7,7 +7,7 @@ maestria defines a main loop and one reviewer specialist. The main loop investig
 
 ## Main-Loop Model
 
-The main loop owns each outcome end to end: it investigates the code, designs the change, implements it, and drives delivery. It loads method skills instead of handing work to a role: `recon` before changing code it has not read or when the affected surface is unclear, `architecture-plan` for trade-offs or a multi-phase plan, and `diagnose` for a bug with an unknown cause. It dispatches only reviewer, for independent blind review of meaningful changes.
+The main loop owns each outcome end to end: it investigates the code, designs the change, implements it, and drives delivery. It loads method skills instead of handing work to a role: `recon` before changing code it has not read or when the affected surface is unclear, `architecture-plan` for trade-offs or a multi-phase plan, and `diagnose` for a bug with an unknown cause. By default it dispatches only reviewer, for independent blind review of meaningful changes. That is a default, not a limit: when you or your project instructions ask for subagents, it dispatches any your host offers, except under the research-only mode.
 
 For a more independent check, give reviewer a different model from the main session with [`maestria configure`](/cli/commands/#configure), for example `maestria configure opencode --set reviewer=<model-id>`.
 
@@ -39,7 +39,7 @@ The modes are defined by ModeKeyword in `packages/shared/mode/src/index.ts` as t
 
 | Specialist | Role | When to Use | Key Constraints |
 | --- | --- | --- | --- |
-| **Main loop** | Investigator, designer, maker, and owner - investigates, designs, implements, and delivers each outcome itself | Every task; loads `recon`, `architecture-plan`, `diagnose`, `implement`, `docs-update`, `create-pull-request`, or `review-loop` when the task needs them | Does recon, design, diagnosis, and implementation itself. Dispatches only reviewer. Presents an `architecture-plan` design before dependent edits. |
+| **Main loop** | Investigator, designer, maker, and owner - investigates, designs, implements, and delivers each outcome itself | Every task; loads `recon`, `architecture-plan`, `diagnose`, `implement`, `docs-update`, `create-pull-request`, or `review-loop` when the task needs them | Does recon, design, diagnosis, and implementation itself. Dispatches only reviewer unless you ask for other subagents. Presents an `architecture-plan` design before dependent edits. |
 | **Reviewer** | Code review - correctness, edge cases, security, performance, maintainability | Post-implementation validation, pre-merge review, security audit | Read-only - cannot edit; one general review plus only risk-matched lenses, with blind review, observation-first verification, and [fix]/[dismiss]/[escalate] triage |
 
 ## Portable Utilities

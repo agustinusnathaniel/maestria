@@ -486,7 +486,7 @@ const createSubagentTool = (
   name: 'maestria_subagent',
   parameters: SUBAGENT_PARAMETERS,
   promptGuidelines: [
-    'Use maestria_subagent to send a meaningful change to the reviewer for an independent, read-only review. Do recon, design, and implementation in this session.',
+    'Use maestria_subagent to send a meaningful change to the reviewer for an independent, read-only review.',
   ],
   promptSnippet: 'Send a change to the @maestria reviewer subagent for independent review',
 });
