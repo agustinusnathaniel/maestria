@@ -1,7 +1,7 @@
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { Cause, Effect, Exit } from 'effect';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import * as shell from '@/lib/shell.js';
@@ -93,6 +93,46 @@ describe('run', () => {
     );
     expect(error).toBeInstanceOf(shell.CommandError);
     expect(error.message).toContain('timed out after 200ms');
+  });
+});
+
+describe('npmViewVersion', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('asks npm once per package and keeps every concurrent result in the offline cache', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'maestria-npm-view-'));
+    try {
+      const bin = join(root, 'bin');
+      const calls = join(root, 'calls');
+      await mkdir(bin);
+      await writeFile(
+        join(bin, 'npm'),
+        `#!/bin/sh\necho "$2" >> ${JSON.stringify(calls)}\nsleep 0.1\necho "1.2.3"\n`,
+        { mode: 0o755 },
+      );
+      vi.stubEnv('PATH', `${bin}${path.delimiter}${process.env.PATH ?? ''}`);
+      vi.stubEnv('XDG_CACHE_HOME', join(root, 'cache'));
+      const packages = ['@test/one', '@test/two', '@test/three'];
+
+      const versions = await Effect.runPromise(
+        Effect.all(
+          [...packages, ...packages].map((pkg) => shell.npmViewVersion(pkg)),
+          { concurrency: 'unbounded' },
+        ),
+      );
+
+      expect(versions).toEqual(Array.from({ length: 6 }, () => '1.2.3'));
+      const npmCalls = await readFile(calls, 'utf-8');
+      expect(npmCalls.trim().split('\n').toSorted()).toEqual(packages.toSorted());
+      const cache = await readFile(shell.getVersionCacheFile(), 'utf-8');
+      expect(JSON.parse(cache)).toEqual(
+        Object.fromEntries(packages.map((pkg) => [pkg, { version: '1.2.3' }])),
+      );
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
   });
 });
 

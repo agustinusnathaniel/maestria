@@ -277,10 +277,10 @@ describe('marketplace-backed platform handlers', () => {
     expect(await Effect.runPromise(claudeCode.getInstalledVersion)).toBe('0.2.1');
   });
 
-  it('recognizes the installed Codex CLI plugin from host JSON', async () => {
+  it('recognizes the installed Codex CLI plugin from its filtered host JSON', async () => {
     mockHostCommand(
       'codex',
-      'plugin list --json',
+      'plugin list --json -m maestria',
       JSON.stringify({
         installed: [
           {
@@ -296,6 +296,24 @@ describe('marketplace-backed platform handlers', () => {
     const codex = requirePlatform('codex');
     expect(await Effect.runPromise(codex.isInstalled)).toBe(true);
     expect(await Effect.runPromise(codex.getInstalledVersion)).toBe('0.2.0');
+  });
+
+  it('falls back to the full Codex plugin list when the host rejects the marketplace filter', async () => {
+    const listed = JSON.stringify({
+      installed: [{ marketplaceName: 'maestria', name: 'maestria', version: '0.2.0' }],
+    });
+    vi.mocked(shell.run).mockImplementation((cmd, args) => {
+      if (cmd !== 'codex' || args.join(' ') === 'plugin list --json -m maestria') {
+        return Effect.fail(new shell.CommandError({ command: cmd, message: 'unknown option -m' }));
+      }
+      return Effect.succeed(args.join(' ') === 'plugin list --json' ? listed : '');
+    });
+
+    try {
+      expect(await Effect.runPromise(requirePlatform('codex').getInstalledVersion)).toBe('0.2.0');
+    } finally {
+      vi.mocked(shell.run).mockImplementation(() => Effect.succeed(''));
+    }
   });
 
   it('uses host-native uninstall commands', async () => {

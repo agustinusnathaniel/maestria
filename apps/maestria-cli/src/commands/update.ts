@@ -1,12 +1,12 @@
 import { cancel, isCancel } from '@clack/prompts';
 import { defineCommand } from 'citty';
-import { Effect } from 'effect';
 import picocolors from 'picocolors';
 
 import {
   assertInteractiveTerminal,
   batchCommandResult,
   detectInstalledOr,
+  detectWithSpinner,
   runBatchSelected,
 } from '@/lib/batch-command.js';
 import { resolveQuiet } from '@/lib/output.js';
@@ -33,11 +33,12 @@ export interface UpdateArgs {
   version?: string;
 }
 
-const collectInteractiveUpdateTargets = async (): Promise<
-  { id: string; label?: string }[] | CommandResult
-> => {
+/** An empty latest version means npm and the offline cache both failed; offer it rather than call it current. */
+const collectInteractiveUpdateTargets = async (
+  isQuiet: boolean,
+): Promise<{ id: string; label?: string }[] | CommandResult> => {
   assertInteractiveTerminal('update');
-  const installed = await Effect.runPromise(detectInstalled());
+  const installed = await detectWithSpinner(isQuiet, detectInstalled());
   if (installed.length === 0) {
     return {
       exitCode: 0,
@@ -46,7 +47,9 @@ const collectInteractiveUpdateTargets = async (): Promise<
   }
   const statuses = installed.map((platform) => ({
     ...platform,
-    needsUpdate: needsUpdateOf(platform.installedVersion, platform.latestVersion),
+    needsUpdate:
+      platform.latestVersion === '' ||
+      needsUpdateOf(platform.installedVersion, platform.latestVersion),
   }));
   const needsUpdate = statuses.filter((s) => s.needsUpdate);
   if (needsUpdate.length === 0) {
@@ -60,7 +63,10 @@ const collectInteractiveUpdateTargets = async (): Promise<
     message: 'Which platforms do you want to update?',
     options: {
       'All platforms': needsUpdate.map((s) => ({
-        hint: `${s.installedVersion} → ${s.latestVersion}`,
+        hint:
+          s.latestVersion === ''
+            ? `${s.installedVersion}, version check failed`
+            : `${s.installedVersion} → ${s.latestVersion}`,
         label: s.label,
         value: s.id,
       })),
@@ -97,7 +103,7 @@ export const handleUpdate = async (rawArgs: UpdateArgs): Promise<CommandResult> 
     }
     targets = outcome;
   } else {
-    const outcome = await collectInteractiveUpdateTargets();
+    const outcome = await collectInteractiveUpdateTargets(isQuiet);
     if (!Array.isArray(outcome)) {
       return outcome;
     }

@@ -1,7 +1,7 @@
 import { Effect } from 'effect';
 
 import { createSpinner } from '@/lib/output.js';
-import type { PlatformHandler, PlatformUpdateSnapshot } from '@/lib/platforms.js';
+import type { PlatformHandler } from '@/lib/platforms.js';
 import { invalidateVersionCache } from '@/lib/shell.js';
 import type { CommandError } from '@/lib/shell.js';
 import { isVersionEq, isVersionGt } from '@/lib/version.js';
@@ -83,20 +83,6 @@ const previewVersionDiff = (ref: string, before: string, after: string): string 
 const isSpecified = (value: string | null | undefined): value is string =>
   value !== undefined && value !== null && value !== '';
 
-const captureSnapshot = (
-  platform: PlatformHandler,
-): Effect.Effect<PlatformUpdateSnapshot | { error: string } | null> => {
-  if (!platform.captureUpdateSnapshot) {
-    return Effect.succeed(null);
-  }
-  return platform.captureUpdateSnapshot.pipe(
-    Effect.match({
-      onFailure: (error) => ({ error: error.message }),
-      onSuccess: (s) => s,
-    }),
-  );
-};
-
 // oxlint-disable-next-line max-lines-per-function -- atomic per-platform update flow, keep intact.
 export const updateOne = (
   platform: PlatformHandler,
@@ -113,29 +99,18 @@ export const updateOne = (
         ok: false,
       } satisfies PlatformResult;
     }
-    const captured = yield* captureSnapshot(platform);
-    if (captured !== null && 'error' in captured) {
-      return {
-        id: platform.id,
-        label: platform.label,
-        message: captured.error,
-        ok: false,
-      } satisfies PlatformResult;
-    }
-    const snapshot = captured;
-    const prevVersion = snapshot
-      ? snapshot.installedVersion
-      : yield* platform.getInstalledVersion.pipe(
-          Effect.catchEager(() => Effect.succeed('unknown')),
-        );
-    const targetVersion = version ?? (yield* platform.getLatestVersion);
+    const [prevVersion, targetVersion] = yield* Effect.all(
+      [
+        platform.getInstalledVersion.pipe(Effect.catchEager(() => Effect.succeed('unknown'))),
+        isSpecified(version) ? Effect.succeed(version) : platform.getLatestVersion,
+      ],
+      { concurrency: 'unbounded' },
+    );
     if (platform.preflightUpdate) {
-      const preflightError: string | null = yield* platform
-        .preflightUpdate(snapshot ?? undefined)
-        .pipe(
-          Effect.as(null),
-          Effect.catchTag('CommandError', (error) => Effect.succeed(error.message)),
-        );
+      const preflightError: string | null = yield* platform.preflightUpdate().pipe(
+        Effect.as(null),
+        Effect.catchTag('CommandError', (error) => Effect.succeed(error.message)),
+      );
       if (preflightError !== null) {
         return {
           id: platform.id,
@@ -168,8 +143,8 @@ export const updateOne = (
     const spinner = createSpinner(quiet);
     // Hermes has no package: keep its label.
     const packageRef = platform.npmPackage ?? platform.label;
-    spinner.start(`Updating ${packageRef}: ${prevVersion} → ${targetVersion}...`);
-    const errorMessage: string | null = yield* platform.update(version, snapshot ?? undefined).pipe(
+    spinner.start(`Updating ${packageRef}: ${prevVersion} → ${targetVersion || 'latest'}...`);
+    const errorMessage: string | null = yield* platform.update(version).pipe(
       Effect.as(null),
       Effect.catchTag('CommandError', (error) => Effect.succeed(error.message)),
     );

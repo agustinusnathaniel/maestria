@@ -14,27 +14,30 @@ const detectOne = (
 ): Effect.Effect<PlatformStatus> =>
   Effect.gen(function* detectOneEffect() {
     const available = yield* platform.detect;
-    let installed = false;
-    let installedVersion = '';
-    let latestVersion = '';
-
-    if (available) {
-      installed = yield* platform.isInstalled;
-      if (installed) {
-        installedVersion = yield* platform.getInstalledVersion.pipe(
-          Effect.catchEager(() => Effect.succeed('unknown')),
-        );
-      }
-      if (options.includeLatest !== false) {
-        latestVersion = yield* platform.getLatestVersion;
-      }
+    if (!available) {
+      return {
+        available,
+        id: platform.id,
+        installed: false,
+        installedVersion: '',
+        label: platform.label,
+        latestVersion: '',
+      };
     }
+    const [installed, installedVersion, latestVersion] = yield* Effect.all(
+      [
+        platform.isInstalled,
+        platform.getInstalledVersion.pipe(Effect.catchEager(() => Effect.succeed('unknown'))),
+        options.includeLatest === false ? Effect.succeed('') : platform.getLatestVersion,
+      ],
+      { concurrency: 'unbounded' },
+    );
 
     return {
       available,
       id: platform.id,
       installed,
-      installedVersion,
+      installedVersion: installed ? installedVersion : '',
       label: platform.label,
       latestVersion,
     };
