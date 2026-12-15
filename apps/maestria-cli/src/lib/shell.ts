@@ -1,11 +1,13 @@
 import { execFile } from 'node:child_process';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { Data, Effect } from 'effect';
+import type { Exit } from 'effect';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
 import { isRecord, parseJsonRecord } from '@/lib/primitives.js';
+import type { JsonRecord } from '@/lib/primitives.js';
 
 // oxlint-disable-next-line strict-void-return -- unused ChildProcess return.
 const execFileAsync = promisify(execFile);
@@ -110,51 +112,102 @@ export const commandExists = (cmd: string): Effect.Effect<boolean> =>
     Effect.catchEager(() => Effect.succeed(false)),
   );
 
-type VersionCache = Record<string, { version: string }>;
-
-const parseVersionCache = (text: string): VersionCache => {
-  const cache: VersionCache = {};
-  for (const [key, value] of Object.entries(parseJsonRecord(text) ?? {})) {
-    if (isRecord(value) && typeof value.version === 'string') {
-      cache[key] = { version: value.version };
-    }
+const forgetWhenDone = async <A, E>(
+  runs: Map<string, Promise<Exit.Exit<A, E>>>,
+  key: string,
+  started: Promise<Exit.Exit<A, E>>,
+): Promise<void> => {
+  await started;
+  if (runs.get(key) === started) {
+    runs.delete(key);
   }
-  return cache;
 };
 
-const cachedVersions = (): Effect.Effect<VersionCache> =>
-  readTextFile(getVersionCacheFile()).pipe(
-    Effect.map(parseVersionCache),
-    Effect.catchEager(() => Effect.succeed({})),
-  );
-
-export const npmViewVersion = (pkg: string): Effect.Effect<string> =>
-  Effect.gen(function* npmViewVersionEffect() {
-    const version = yield* run('npm', ['view', pkg, 'version'], 5000).pipe(
-      Effect.catchEager(() => Effect.succeed('')),
-    );
-
-    const cache = yield* cachedVersions();
-    if (version) {
-      yield* Effect.tryPromise(async () => {
-        await mkdir(getMaestriaCacheDir(), { recursive: true });
-        await writeFile(getVersionCacheFile(), JSON.stringify({ ...cache, [pkg]: { version } }));
-      }).pipe(Effect.catchEager(() => Effect.void));
+/**
+ * Runs `effect` once per `key` and hands every caller the same result. With
+ * `untilDone`, the key is forgotten once the run ends, so only concurrent callers share it.
+ */
+export const shareRun = <A, E>(
+  runs: Map<string, Promise<Exit.Exit<A, E>>>,
+  key: string,
+  effect: Effect.Effect<A, E>,
+  { untilDone = false }: { untilDone?: boolean } = {},
+): Effect.Effect<A, E> =>
+  Effect.suspend(() => {
+    let pending = runs.get(key);
+    if (pending === undefined) {
+      pending = Effect.runPromiseExit(effect);
+      runs.set(key, pending);
+      if (untilDone) {
+        void forgetWhenDone(runs, key, pending);
+      }
     }
-    return version || (cache[pkg]?.version ?? '');
+    const result = pending;
+    return Effect.flatten(Effect.promise(async () => await result));
   });
 
-export const invalidateVersionCache = (pkg: string): Effect.Effect<void> =>
-  readTextFile(getVersionCacheFile()).pipe(
-    Effect.flatMap((out) =>
-      Effect.tryPromise(async () => {
-        const parsed: unknown = JSON.parse(out);
-        if (!isRecord(parsed)) {
-          return;
-        }
-        const { [pkg]: _removed, ...rest } = parsed;
-        await writeFile(getVersionCacheFile(), JSON.stringify(rest));
-      }),
-    ),
-    Effect.catchEager(() => Effect.void),
+const latestVersions = new Map<string, Promise<Exit.Exit<string>>>();
+let versionCacheWrites: Promise<void> = Promise.resolve();
+
+const readVersionCache = async (): Promise<JsonRecord> => {
+  try {
+    return parseJsonRecord(await readFile(getVersionCacheFile(), 'utf-8')) ?? {};
+  } catch {
+    return {};
+  }
+};
+
+/** Writes run one at a time so concurrent lookups cannot drop each other's entries. */
+const editVersionCache = (
+  edit: (cache: JsonRecord) => JsonRecord | undefined,
+): Effect.Effect<void> =>
+  Effect.promise(async () => {
+    const previous = versionCacheWrites;
+    versionCacheWrites = (async () => {
+      await previous;
+      const next = edit(await readVersionCache());
+      if (next === undefined) {
+        return;
+      }
+      try {
+        await mkdir(getMaestriaCacheDir(), { recursive: true });
+        await writeFile(getVersionCacheFile(), JSON.stringify(next));
+      } catch {
+        // The cache is only an offline fallback; a failed write loses nothing else.
+      }
+    })();
+    await versionCacheWrites;
+  });
+
+const cachedVersion = (pkg: string): Effect.Effect<string> =>
+  Effect.promise(async () => {
+    const cache = await readVersionCache();
+    const entry = cache[pkg];
+    return isRecord(entry) && typeof entry.version === 'string' ? entry.version : '';
+  });
+
+/** The registry's latest version, shared by every caller until an update invalidates it. */
+export const npmViewVersion = (pkg: string): Effect.Effect<string> =>
+  shareRun(
+    latestVersions,
+    pkg,
+    Effect.gen(function* npmViewVersionEffect() {
+      const version = yield* run('npm', ['view', pkg, 'version'], 5000).pipe(
+        Effect.catchEager(() => Effect.succeed('')),
+      );
+      if (version === '') {
+        return yield* cachedVersion(pkg);
+      }
+      yield* editVersionCache((cache) => ({ ...cache, [pkg]: { version } }));
+      return version;
+    }),
   );
+
+export const invalidateVersionCache = (pkg: string): Effect.Effect<void> =>
+  Effect.suspend(() => {
+    latestVersions.delete(pkg);
+    return editVersionCache((cache) => {
+      const { [pkg]: removed, ...rest } = cache;
+      return removed === undefined ? undefined : rest;
+    });
+  });

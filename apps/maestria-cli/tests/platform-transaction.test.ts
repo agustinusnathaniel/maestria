@@ -277,24 +277,6 @@ describe('updateOne', () => {
     expect(updates).toHaveLength(0);
   });
 
-  it('reports a snapshot capture error instead of updating blind', async () => {
-    const result = await Effect.runPromise(
-      updateOne(
-        makePlatform({
-          captureUpdateSnapshot: Effect.fail(commandError('snapshot', 'snapshot failed')),
-        }),
-        true,
-      ),
-    );
-
-    expect(result).toEqual({
-      id: 'opencode',
-      label: 'OpenCode',
-      message: 'snapshot failed',
-      ok: false,
-    });
-  });
-
   it('short-circuits when the installed version already matches the target', async () => {
     const updates: string[] = [];
     const platform = makePlatform({

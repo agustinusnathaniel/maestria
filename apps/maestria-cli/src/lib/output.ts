@@ -41,12 +41,7 @@ export const renderStatusTable = (platforms: PlatformStatus[]): string => {
     const available = p.available ? picocolors.green('✓') : picocolors.red('✗');
     const installed = p.installed ? picocolors.green('✓') : picocolors.dim('-');
     const version = p.installed ? p.installedVersion : picocolors.dim('not installed');
-    let latest = picocolors.dim('unknown');
-    if (p.latestVersion === 'check-failed') {
-      latest = picocolors.yellow('check failed');
-    } else if (p.latestVersion) {
-      latest = p.latestVersion;
-    }
+    const latest = p.latestVersion || picocolors.dim('unknown');
     const freshness = p.installed ? freshnessOf(p.installedVersion, p.latestVersion) : 'unknown';
     let outdated = picocolors.dim('-');
     if (freshness === 'current') {
@@ -94,12 +89,7 @@ export const renderCompactStatus = (platforms: PlatformStatus[]): string =>
     .map((p) => {
       const avail = p.available ? 'available' : 'not-available';
       const inst = p.installed ? `installed=${p.installedVersion}` : 'not-installed';
-      let latest = '';
-      if (p.latestVersion === 'check-failed') {
-        latest = 'latest=check-failed';
-      } else if (p.latestVersion) {
-        latest = `latest=${p.latestVersion}`;
-      }
+      const latest = p.latestVersion ? `latest=${p.latestVersion}` : '';
       return `${p.id}: ${avail} ${inst}${latest ? ` ${latest}` : ''}`;
     })
     .join('\n')}\n`;

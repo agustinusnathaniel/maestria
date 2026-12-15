@@ -416,6 +416,25 @@ describe('command handlers', () => {
       expect(result.exitCode).toBe(0);
     });
 
+    it('offers a platform whose latest version could not be checked instead of calling it up to date', async () => {
+      setTty(true);
+      detectMocks.detectInstalled.mockReturnValue(
+        Effect.succeed([status({ installedVersion: '1.0.0', latestVersion: '' })]),
+      );
+      const { groupMultiselect } = await import('@/lib/group-multiselect.js');
+      vi.mocked(groupMultiselect).mockResolvedValueOnce(['opencode']);
+
+      const result = await handleUpdate({ quiet: true });
+
+      expect(result.output).not.toContain('All platforms are up to date.');
+      expect(vi.mocked(groupMultiselect).mock.lastCall?.[0].options).toEqual({
+        'All platforms': [
+          { hint: '1.0.0 → latest (version check failed)', label: 'OpenCode', value: 'opencode' },
+        ],
+      });
+      expect(transactionMocks.updateOne).toHaveBeenCalledTimes(1);
+    });
+
     it('reports an empty install set', async () => {
       detectMocks.detectInstalled.mockReturnValue(Effect.succeed([]));
 

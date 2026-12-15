@@ -15,9 +15,12 @@ const fixture = vi.hoisted(() => ({
   packCalls: 0,
 }));
 
+// Packed archives outlive each test, and vitest workers never fire the exit cleanup.
+const packRoot = `${fixture.home}-pack`;
+
 vi.mock('node:os', async (importOriginal) => {
   const actual = await importOriginal<typeof nodeOs>();
-  return { ...actual, homedir: () => fixture.home };
+  return { ...actual, homedir: () => fixture.home, tmpdir: () => packRoot };
 });
 
 vi.mock('@/lib/shell.js', async (importOriginal) => {
@@ -66,6 +69,7 @@ const writeLegacyCopy = async (content: string): Promise<void> => {
 
 beforeEach(async () => {
   await rm(fixture.home, { force: true, recursive: true });
+  await mkdir(packRoot, { recursive: true });
   const payload = path.join(fixture.home, 'payload/package');
   await mkdir(path.join(payload, 'agents'), { recursive: true });
   await writeFile(path.join(payload, 'agents/reviewer.md'), newAgent);
@@ -77,6 +81,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await rm(fixture.home, { force: true, recursive: true });
+  await rm(packRoot, { force: true, recursive: true });
 });
 
 describe('Cursor consolidated package upgrade', () => {

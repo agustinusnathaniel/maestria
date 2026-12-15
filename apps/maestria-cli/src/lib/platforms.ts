@@ -1,5 +1,7 @@
 // oxlint-disable max-lines -- single cohesive platform registry; splitting would fragment lookup.
 import { Effect } from 'effect';
+import type { Exit } from 'effect';
+import { rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
@@ -36,67 +38,74 @@ import {
   invalidateVersionCache,
   npmViewVersion,
   run,
+  shareRun,
 } from '@/lib/shell.js';
 import type { PlatformResult } from '@/types.js';
 
 const { join } = nodePath;
+
+const packedArchives = new Map<string, Promise<Exit.Exit<string, CommandError>>>();
+const packDirectories = new Set<string>();
+
+const removePackDirectories = (): void => {
+  for (const directory of packDirectories) {
+    rmSync(directory, { force: true, recursive: true });
+  }
+};
+
+/** Packs each `pkg@tag` once per run, so hosts sharing a package share one download. */
+const packNpmTarball = (pkgAtTag: string): Effect.Effect<string, CommandError> =>
+  shareRun(
+    packedArchives,
+    pkgAtTag,
+    Effect.gen(function* packNpmTarballEffect() {
+      const stagingDir = yield* Effect.tryPromise({
+        catch: (error) =>
+          new CommandError({ command: 'create npm pack directory', message: String(error) }),
+        try: async () => {
+          const { mkdtemp } = await import('node:fs/promises');
+          return await mkdtemp(join(tmpdir(), 'maestria-'));
+        },
+      });
+      if (packDirectories.size === 0) {
+        process.once('exit', removePackDirectories);
+      }
+      packDirectories.add(stagingDir);
+      yield* run('npm', ['pack', pkgAtTag, '--pack-destination', stagingDir], 120_000);
+      return yield* Effect.tryPromise({
+        catch: (error) =>
+          new CommandError({ command: `find tarball for ${pkgAtTag}`, message: String(error) }),
+        try: async () => {
+          const { readdir } = await import('node:fs/promises');
+          const entries = await readdir(stagingDir);
+          const matches = entries.filter((entry) => entry.endsWith('.tgz'));
+          const [filename] = matches;
+          if (matches.length !== 1 || filename === undefined) {
+            throw new Error(`expected one packed archive, found ${matches.length}`);
+          }
+          return join(stagingDir, filename);
+        },
+      });
+    }),
+  );
 
 export const installNpmTarball = (
   pkg: string,
   dest: string,
   opts: { tag?: string } = {},
 ): Effect.Effect<void, CommandError> =>
-  Effect.acquireUseRelease(
-    Effect.tryPromise({
-      catch: (error) =>
-        new CommandError({ command: 'create npm pack directory', message: String(error) }),
+  Effect.gen(function* installNpmTarballEffect() {
+    const archive = yield* packNpmTarball(`${pkg}@${opts.tag ?? 'latest'}`);
+    yield* Effect.tryPromise({
+      catch: (error) => new CommandError({ command: `replace ${dest}`, message: String(error) }),
       try: async () => {
-        const { mkdtemp } = await import('node:fs/promises');
-        return await mkdtemp(join(tmpdir(), 'maestria-'));
+        const { mkdir, rm } = await import('node:fs/promises');
+        await rm(dest, { force: true, recursive: true });
+        await mkdir(dest, { recursive: true });
       },
-    }),
-    (stagingDir) =>
-      Effect.gen(function* installNpmTarballEffect() {
-        const pkgAtTag = `${pkg}@${opts.tag ?? 'latest'}`;
-        yield* run('npm', ['pack', pkgAtTag, '--pack-destination', stagingDir], 120_000);
-        const archive = yield* Effect.tryPromise({
-          catch: (error) =>
-            new CommandError({ command: `find tarball for ${pkgAtTag}`, message: String(error) }),
-          try: async () => {
-            const { readdir } = await import('node:fs/promises');
-            const entries = await readdir(stagingDir);
-            const matches = entries.filter((entry) => entry.endsWith('.tgz'));
-            const [filename] = matches;
-            if (matches.length !== 1 || filename === undefined) {
-              throw new Error(`expected one packed archive, found ${matches.length}`);
-            }
-            return join(stagingDir, filename);
-          },
-        });
-        yield* Effect.tryPromise({
-          catch: (error) =>
-            new CommandError({ command: `replace ${dest}`, message: String(error) }),
-          try: async () => {
-            const { mkdir, rm } = await import('node:fs/promises');
-            await rm(dest, { force: true, recursive: true });
-            await mkdir(dest, { recursive: true });
-          },
-        });
-        yield* run('tar', ['-xzf', archive, '-C', dest, '--strip-components=1'], 120_000);
-      }),
-    (stagingDir) =>
-      Effect.tryPromise({
-        catch: (error) =>
-          new CommandError({
-            command: `remove npm pack directory ${stagingDir}`,
-            message: String(error),
-          }),
-        try: async () => {
-          const { rm } = await import('node:fs/promises');
-          await rm(stagingDir, { force: true, recursive: true });
-        },
-      }),
-  );
+    });
+    yield* run('tar', ['-xzf', archive, '-C', dest, '--strip-components=1'], 120_000);
+  });
 
 /** Missing/malformed/non-string versions resolve to 'unknown'. */
 const manifestVersion = (manifest: JsonRecord | undefined): string =>
@@ -157,8 +166,26 @@ const hasMaestriaPlugin = (output: string): boolean =>
 const installedMaestriaVersion = (output: string): string =>
   manifestVersion(jsonRecords(output, 'installed').find(isMaestriaPlugin));
 
+const hostPluginLists = new Map<string, Promise<Exit.Exit<string, CommandError>>>();
+
+/** Codex lists every remote marketplace unless filtered; Codex releases without `-m` get the full list. */
+const listHostPlugins = (command: 'claude' | 'codex'): Effect.Effect<string, CommandError> =>
+  command === 'codex'
+    ? run(command, ['plugin', 'list', '--json', '-m', MAESTRIA_MARKETPLACE]).pipe(
+        Effect.catchEager(() => run(command, ['plugin', 'list', '--json'])),
+      )
+    : run(command, ['plugin', 'list', '--json']);
+
+/** Concurrent install and version probes share one host listing. */
 const hostPluginList = (command: 'claude' | 'codex'): Effect.Effect<string, CommandError> =>
-  Effect.suspend(() => run(command, ['plugin', 'list', '--json']));
+  shareRun(
+    hostPluginLists,
+    command,
+    Effect.suspend(() => listHostPlugins(command)),
+    {
+      untilDone: true,
+    },
+  );
 
 const hostPluginVersion = (command: 'claude' | 'codex'): Effect.Effect<string, CommandError> =>
   hostPluginList(command).pipe(
@@ -293,14 +320,6 @@ export const PLATFORM_IDS = [
 
 export type PlatformId = (typeof PLATFORM_IDS)[number];
 
-/**
- * Per-update host state captured once and shared by the version check,
- * preflight, and update step.
- */
-export interface PlatformUpdateSnapshot {
-  readonly installedVersion: string;
-}
-
 export interface PlatformHandler {
   readonly id: PlatformId;
   readonly label: string;
@@ -311,19 +330,13 @@ export interface PlatformHandler {
   readonly getLatestVersion: Effect.Effect<string>;
   /** Whether `update --version` can select an exact package version. */
   readonly supportsVersionPinning?: boolean;
-  readonly captureUpdateSnapshot?: Effect.Effect<PlatformUpdateSnapshot, CommandError>;
   /**
    * Runs before the "Already up to date" short-circuit so ineligible state is
    * never reported as a successful no-op.
    */
-  readonly preflightUpdate?: (
-    snapshot?: PlatformUpdateSnapshot,
-  ) => Effect.Effect<void, CommandError>;
+  readonly preflightUpdate?: () => Effect.Effect<void, CommandError>;
   readonly install: Effect.Effect<void, CommandError>;
-  readonly update: (
-    version?: string,
-    snapshot?: PlatformUpdateSnapshot,
-  ) => Effect.Effect<void, CommandError>;
+  readonly update: (version?: string) => Effect.Effect<void, CommandError>;
   readonly uninstall: Effect.Effect<void, CommandError>;
 }
 
