@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.1
+
+### Patch Changes
+
+- [#486](https://github.com/agustinusnathaniel/maestria/pull/486) [`d4de3c1`](https://github.com/agustinusnathaniel/maestria/commit/d4de3c111584b84cef79943d26fcd9dfec1aeef8) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The main loop now dispatches any subagent the host offers when you or your project instructions ask for one. Its routing said one reviewer pass was the only split into another context, so agents refused direct requests to use subagents such as OpenCode's `general` and `explore`. Doing the work in the main session and dispatching only `reviewer` stays the default, and the research-only mode still dispatches no subagents.
+
 ## 0.19.0
 
 ### Minor Changes
