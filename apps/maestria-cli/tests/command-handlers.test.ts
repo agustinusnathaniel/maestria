@@ -429,7 +429,7 @@ describe('command handlers', () => {
       expect(result.output).not.toContain('All platforms are up to date.');
       expect(vi.mocked(groupMultiselect).mock.lastCall?.[0].options).toEqual({
         'All platforms': [
-          { hint: '1.0.0 → latest (version check failed)', label: 'OpenCode', value: 'opencode' },
+          { hint: '1.0.0, version check failed', label: 'OpenCode', value: 'opencode' },
         ],
       });
       expect(transactionMocks.updateOne).toHaveBeenCalledTimes(1);

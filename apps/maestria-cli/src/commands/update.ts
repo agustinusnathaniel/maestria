@@ -65,7 +65,7 @@ const collectInteractiveUpdateTargets = async (
       'All platforms': needsUpdate.map((s) => ({
         hint:
           s.latestVersion === ''
-            ? `${s.installedVersion} → latest (version check failed)`
+            ? `${s.installedVersion}, version check failed`
             : `${s.installedVersion} → ${s.latestVersion}`,
         label: s.label,
         value: s.id,
