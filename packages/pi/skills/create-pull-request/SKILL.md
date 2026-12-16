@@ -47,7 +47,7 @@ When the project or organization defines a PR template, fetch it (API, CLI, and 
 [Only when merging needs more than the merge: pre-merge and post-merge steps in order.]
 ```
 
-In Changes, describe what changed and why rather than the editing action, group related files under one rationale, and name only symbols that help review. Keep session IDs and internal execution metadata out of the PR. Give the complete merge steps (everything that must exist or happen before and after the merge, in order) unasked before the PR is ready and whenever you call it ready or mergeable, never after the merge.
+In Changes, describe what changed and why rather than the editing action, group related files under one rationale, and name only symbols that help review. Keep session IDs and internal execution metadata out of the PR. Give the complete merge steps (before and after the merge, in order) unasked before the PR is ready and whenever you call it ready or mergeable.
 
 ## Publishing
 
@@ -55,7 +55,7 @@ A draft-only request is complete when the title and body are usable and every ou
 
 ## Visual evidence
 
-A change to a rendered surface, including output people read (messages, emails, reports, CLI output), requires evidence, even when the change is server-side. Capture, publication in the PR body, and readback are separate stages: a local path satisfies only the first, and session-log references or comments satisfy none. Required evidence absent from the published body leaves delivery incomplete.
+A change to a rendered surface, including output people read (messages, emails, reports, CLI output), requires evidence, even when the change is server-side. Capture, publication in the PR body, and readback are separate stages: a local path satisfies only the first, and session-log references or comments satisfy none.
 
 - **Capture** each affected screen or interaction with its responsive and state variants (every screen that mounts a changed shared layout or component, or a stated sample and why), with secret fields empty or masked. A missing display does not rule out headless capture; a terminal transcript can serve for text-only CLI output. Inspect captures, or label them visually unverified without vision. Commit evidence files only when project policy requires it.
 - **Record** each artifact's path, caption, and unchecked variants; report evidence as captured, unavailable with the checked limitation, or unnecessary with a concrete reason. Source-only doc edits and moves that keep rendering can reuse evidence; a refactor label or passing build does not show unchanged visuals.
@@ -64,7 +64,9 @@ A change to a rendered surface, including output people read (messages, emails, 
 
 ## After a push
 
-Re-read the approval and merge state, since a push can drop an approval, and re-read the title, body, and evidence against the new head: update what changed and remove what is no longer true. Replace only captures whose appearance or behavior changed, updating their captions and comparisons; keep intentional before baselines labeled and never present a historical before as current. Then read back a published PR, or present the updated draft with its outstanding items.
+Push once per round of fixes, not per comment, then let the checks settle. Read a red check's log before re-running it; after two failures with the same cause, stop re-running.
+
+Re-read the approval and merge state, since a push can drop an approval, and re-read the title, body, and evidence against the new head, first the claims reviewers take on trust (tests, security, no impact, deploy): update what changed and remove what is no longer true. Replace only captures whose appearance or behavior changed, updating their captions and comparisons; never present a historical before as current. Then read back a published PR.
 
 ## Ready check
 

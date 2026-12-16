@@ -5,6 +5,12 @@ description: Changes to agent directives, global rules, and pipeline methodology
 
 This changelog tracks meaningful changes to how maestria-powered agents behave - what they do differently, what they're stricter about, and what you can expect from them.
 
+## 2026-12-17
+
+- **Asks that undo the change wait for you.** A review comment, human or bot, that asks to remove, disable, or restrict what the change exists to ship is no longer applied as a routine fix: the agent says so in the thread, keeps repairing the rest, and waits for your decision.
+- **One push per round of fixes.** The agent pushes once per round instead of once per comment, lets checks settle, reads a failing check's log before re-running it, and stops re-running after two failures with the same cause. It then re-checks the PR text, starting with the claims reviewers take on trust: tests, security, no impact, and deploy.
+- **Reviewers read the rules from the base branch.** The reviewer judges conventions by the project's rule files at every level from the root to each changed path, taken from the base branch, so a change cannot loosen the rules it is judged by.
+
 ## 2026-12-10
 
 - **PR templates are fetched.** A PR opened by API, CLI, or an agent tool gets no template, so the agent fetches the project or organization template, fills it, and checks the published body keeps its headings.
