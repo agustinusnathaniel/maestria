@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.2
+
+### Patch Changes
+
+- [#492](https://github.com/agustinusnathaniel/maestria/pull/492) [`ab776b2`](https://github.com/agustinusnathaniel/maestria/commit/ab776b2d517923d75cbc0dc6fb92839812b8ab19) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - Before presenting a review, draft, or recommendation, the agent now runs the checks it can run instead of listing them as unchecked. The independent reviewer is told which gaps you already accepted, quoted, so it does not report them again as defects.
+
+- [#490](https://github.com/agustinusnathaniel/maestria/pull/490) [`4866437`](https://github.com/agustinusnathaniel/maestria/commit/486643751883e10d4a02cb3adcd0c25fc8deb746) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - A review comment that asks to remove, disable, or restrict what a change exists to ship now waits for your decision while the agent keeps repairing the rest. After review, the agent pushes once per round of fixes, reads a failing check's log before re-running it, and re-checks first the claims reviewers take on trust. The reviewer judges conventions by the project's rule files as they stand on the base branch.
+
 ## 0.20.1
 
 ### Patch Changes
