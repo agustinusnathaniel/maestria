@@ -5,6 +5,11 @@ description: Changes to agent directives, global rules, and pipeline methodology
 
 This changelog tracks meaningful changes to how maestria-powered agents behave - what they do differently, what they're stricter about, and what you can expect from them.
 
+## 2026-12-22
+
+- **"Not checked" is no longer a shortcut.** Before presenting a review, a draft, or a recommendation, the agent runs every check the stakes call for that it can run instead of listing it as unchecked, then says what it checked, what it did not, and why.
+- **Accepted gaps stay accepted.** The brief for the independent reviewer quotes the gaps you already accepted, so a fresh reviewer does not fail the change on them again.
+
 ## 2026-12-17
 
 - **Asks that undo the change wait for you.** A review comment, human or bot, that asks to remove, disable, or restrict what the change exists to ship is no longer applied as a routine fix: the agent says so in the thread, keeps repairing the rest, and waits for your decision.

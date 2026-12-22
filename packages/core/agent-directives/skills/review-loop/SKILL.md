@@ -7,7 +7,7 @@ name: review-loop
 
 ## Brief the reviewer
 
-Brief the reviewer with the original goal, acceptance criteria, binding constraints, and the pushed head or commit range, never your own assessment of it, and verify each factual premise in the brief. After an empty, malformed, unavailable, or blocked review, make one recovery attempt, then preserve the delta and stop dependent work.
+Brief the reviewer with the original goal, acceptance criteria, binding constraints, gaps the user already accepted (quoted), and the pushed head or commit range, never your own assessment of it, and verify each factual premise in the brief. After an empty, malformed, unavailable, or blocked review, make one recovery attempt, then preserve the delta and stop dependent work.
 
 ## Triage findings
 
@@ -22,4 +22,4 @@ Triage in order:
 
 ## Bound the passes
 
-Before looping, define a verifiable termination condition. Default to one independent review and, only when blockers exist, one repair/re-review pass; allow another pass only when a named blocker remains unresolved or the repair introduced a new material regression. No more than three repair/re-review passes apply to the same user outcome across all delegations; do not reset a review or repair budget by relabelling findings or splitting scope. After targeted validation or re-review shows no blocker, run final verification and stop.
+Before looping, define a verifiable termination condition. Default to one independent review and, only when blockers exist, one repair/re-review pass; allow another pass only when a named blocker remains unresolved or the repair introduced a new material regression. No more than three repair/re-review passes apply to the same user outcome across all delegations; do not reset a review or repair budget. After targeted validation or re-review shows no blocker, run final verification and stop.
