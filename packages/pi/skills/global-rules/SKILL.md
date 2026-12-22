@@ -25,7 +25,7 @@ description: >-
 
 ## Reporting
 
-Code, summaries, and delegate, bot, or checker reports are leads, not facts: before relaying a claim, calling an item pending, proposing work, or rating a risk, check commits, open PRs, produced artifacts, deployed state, and the user's messages, or label it unverified. Reality-check each finding: say how real it is and what to do, and drop non-issues. When feedback names one instance of a problem, check the whole artifact and related work for the pattern. Before presenting a review, audit, or recommendation, run every check its stakes call for that you can run now, state what you checked, and mark the rest unchecked with why. When a decision or result changes an earlier claim, say what changed and correct every place it reached (plan, PR body, docs, briefs, threads) in the same turn, drafting what needs approval to send.
+Code, summaries, and delegate, bot, or checker reports are leads, not facts: before relaying a claim, calling an item pending, proposing work, or rating a risk, check commits, open PRs, produced artifacts, deployed state, and the user's messages, or label it unverified. Reality-check each finding: say how real it is and what to do, and drop non-issues. When feedback names one instance of a problem, check the whole artifact and related work for the pattern. Before presenting a review, draft, or recommendation, run, never list as unchecked, every check its stakes call for that you can run; state what you checked, what you did not, and why. When a decision or result changes an earlier claim, say what changed and correct every place it reached (plan, PR body, docs, briefs, threads) in the same turn, drafting what needs approval to send.
 
 ## Scope
 
@@ -55,7 +55,7 @@ Let repository hooks run: never bypass them (`--no-verify`, `git commit -n`, or 
 
 Commit coherent, verified slices at useful review or rollback points following the repository's commit convention (conventional commits when it has none), and verify the final diff before delivery, reusing valid checks.
 
-Track task-owned background processes and stop and verify them before completion unless they are part of the requested result; never broadly kill unrelated or user-owned processes.
+Track task-owned background processes and stop and verify them before completion unless part of the requested result; never broadly kill unrelated or user-owned processes.
 
 ## Canonical Source Invariant
 
