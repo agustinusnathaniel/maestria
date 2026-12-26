@@ -219,6 +219,8 @@ const lanes = new Map(laneGroups.flatMap((group) => group.lanes).map((lane) => [
       border-radius: 1rem;
     }
     .route-tabs {
+      /* Not centered: tabs already painted would slide as the rest stream in. */
+      justify-content: flex-start;
       padding: 0.4375rem;
       gap: 0.125rem;
       flex-wrap: wrap;

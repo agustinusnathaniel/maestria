@@ -6,6 +6,26 @@ import starlightLinksValidator from 'starlight-links-validator';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import starlightPageActions from 'starlight-page-actions';
 
+/** Fontsource ships `swap`, which re-wraps text when a font arrives after first
+ *  paint. `optional` keeps the first-painted font for that page view; the font
+ *  still downloads and is used from the next page on.
+ *  @type {NonNullable<import('astro').ViteUserConfig['plugins']>[number]} */
+const optionalFonts = {
+  generateBundle(_options, bundle) {
+    for (const file of Object.values(bundle)) {
+      if (file.type === 'asset' && /font-display:\s*swap/u.test(file.source.toString())) {
+        this.error(`${file.fileName} still contains font-display: swap`);
+      }
+    }
+  },
+  name: 'optional-fonts',
+  transform(code, id) {
+    return id.includes('.css') && code.includes('@font-face')
+      ? { code: code.replaceAll(/font-display:\s*swap/gu, 'font-display:optional'), map: null }
+      : undefined;
+  },
+};
+
 export default defineConfig({
   integrations: [
     starlight({
@@ -206,7 +226,7 @@ export default defineConfig({
   ],
   site: 'https://maestria.sznm.dev',
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), optionalFonts],
     resolve: {
       alias: { '@': fileURLToPath(new URL('src', import.meta.url)) },
     },
