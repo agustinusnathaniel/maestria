@@ -50,6 +50,13 @@ describe('Cloudflare Pages _headers', () => {
       expect(text).toContain(header);
     }
   });
+
+  it('caches hashed assets, which `font-display: optional` needs to show the web fonts', async () => {
+    const text = await readAppFile('public/_headers');
+    expect(text).toMatch(
+      /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/mu,
+    );
+  });
 });
 
 describe('Cloudflare Pages _routes.json', () => {
