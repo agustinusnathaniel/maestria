@@ -137,6 +137,7 @@ pre {
 .page > .header .header {
   display: grid;
   grid-template-columns: 1fr auto minmax(4.5rem, auto);
+  align-content: center;
   max-width: 74.25rem;
   margin-inline: auto;
 }
@@ -225,8 +226,9 @@ pre {
   }
 }
 
-/* Results load one by one. Hold a typical result's height (page title plus its
-   matching sections) for each, so they don't push the ones below as they land. */
+/* A result's height is unknown until its data downloads. Holding a typical
+   height (page title plus matching sections) makes the results below move much
+   less when it lands, though short and long results still move them. */
 #starlight__search .pagefind-ui__result:has(.pagefind-ui__loading) {
   min-height: 22.5rem;
 }
@@ -234,9 +236,9 @@ pre {
   #starlight__search .pagefind-ui__result:has(.pagefind-ui__loading) {
     min-height: 18.25rem;
   }
-  site-search .dialog-frame {
-    scrollbar-gutter: stable;
-  }
+}
+site-search .dialog-frame {
+  scrollbar-gutter: stable;
 }
 
 .sidebar-content a[aria-current='page'] {
