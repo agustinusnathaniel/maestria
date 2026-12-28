@@ -1,5 +1,5 @@
 ---
-description: Plan PR boundaries, then draft, publish, or refresh a pull request title and body with its visual evidence, and check it is ready for review. Use when splitting work into PRs, preparing or revising a PR, capturing or publishing evidence for a rendered change, after a push to an open PR, or before marking a PR ready.
+description: Plan PR boundaries, then draft, publish, or refresh a pull request title and body with its visual evidence, and check it is ready for review. Use when splitting work into PRs, preparing or revising a PR, capturing or publishing evidence for a rendered change, after a push to an open PR, or before calling a PR ready or mergeable.
 name: create-pull-request
 ---
 

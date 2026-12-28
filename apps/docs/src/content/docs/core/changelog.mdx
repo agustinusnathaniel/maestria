@@ -5,6 +5,10 @@ description: Changes to agent directives, global rules, and pipeline methodology
 
 This changelog tracks meaningful changes to how maestria-powered agents behave - what they do differently, what they're stricter about, and what you can expect from them.
 
+## 2026-12-28
+
+- **"Ready to merge" is checked first.** The agent loads its pull request checks before telling you a PR is ready or mergeable, not only before marking it ready, so a missing review or missing screenshots are caught first.
+
 ## 2026-12-22
 
 - **"Not checked" is no longer a shortcut.** Before presenting a review, a draft, or a recommendation, the agent runs every check the stakes call for that it can run instead of listing it as unchecked, then says what it checked, what it did not, and why.
