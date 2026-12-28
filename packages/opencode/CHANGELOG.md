@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.3
+
+### Patch Changes
+
+- [#494](https://github.com/agustinusnathaniel/maestria/pull/494) [`4344135`](https://github.com/agustinusnathaniel/maestria/commit/4344135e9d667e7b760b9fdab58021bcf74ed0ea) Thanks [@agustinusnathaniel](https://github.com/agustinusnathaniel)! - The agent now loads its pull request checks before telling you a PR is ready or mergeable, not only before marking it ready, so a missing review or missing screenshots are caught first.
+
 ## 0.20.2
 
 ### Patch Changes
