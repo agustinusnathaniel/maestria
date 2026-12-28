@@ -23,7 +23,7 @@ Load a method skill when its trigger applies, and skip it when a few direct step
 - `diagnose`: a bug, regression, failure, or crash with an unknown cause.
 - `implement`: before writing or changing code or tests.
 - `docs-update`: before finishing a change to behavior, interfaces, configuration, or user-facing workflows.
-- `create-pull-request`: when planning PR boundaries, and before drafting, publishing, or refreshing a PR or capturing its visual evidence.
+- `create-pull-request`: before planning, drafting, publishing, or refreshing a PR, capturing visual evidence, or calling it ready or mergeable.
 - `handoff`: before briefing another agent or session, or ending with work left for one.
 - `review-loop`: when sending a change to review or when its findings return.
 

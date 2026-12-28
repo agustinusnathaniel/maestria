@@ -161,7 +161,7 @@ describe('canonical directive behavioral contracts', () => {
       /implementation reveals another such slice.*split the diff before PR delivery/iu,
     );
     expect(prSkill).toMatch(/stack only when a later slice depends on an earlier one/iu);
-    expect(mainLoop).toMatch(/`create-pull-request`: when planning PR boundaries/iu);
+    expect(mainLoop).toMatch(/`create-pull-request`: before planning, drafting, publishing/iu);
     expect(mainLoop).toMatch(
       /independently review each meaningful PR diff and their combined behavior/iu,
     );
