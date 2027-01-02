@@ -20,28 +20,30 @@ interface Props {
 const { title, lead, primaryCta, secondaryCta, installCommand } = Astro.props;
 ---
 
-<header class="flex flex-col items-start text-left min-w-0 pt-[clamp(4rem,8vw,6rem)]">
+<header class="flex min-w-0 flex-col items-start pt-[clamp(4rem,8vw,6rem)] text-left">
   <h1 class="hero-title">{title}</h1>
   <p class="hero-lead">{lead}</p>
   <!-- mb-6 gives the install chip deliberate air: the plugin-root reset
        zeroes sibling margin-top, so spacing rides on margin-bottom. -->
-  <div class="hero-ctas flex items-center flex-wrap gap-3 mb-6">
+  <div class="hero-ctas mb-6 flex flex-wrap items-center gap-3">
     <a
-      class="inline-flex items-center justify-center min-h-[44px] py-2.5 px-5 bg-[var(--home-ink-button)] text-[var(--home-ink-button-text)] rounded-[8px] font-sans text-[0.9375rem] font-[580] no-underline transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
+      class="inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-[var(--home-ink-button)] px-5 py-2.5 font-sans text-[0.9375rem] font-[580] text-[var(--home-ink-button-text)] no-underline transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)] active:scale-[0.97]"
       href={primaryCta.href}
-    >{primaryCta.label}</a>
-    {
-      secondaryCta && (
-        <a
-          class="inline-flex items-center justify-center min-h-[44px] py-2.5 px-5 text-home-text font-sans text-[0.9375rem] font-[580] no-underline rounded-[8px] shadow-[inset_0_0_0_1px_var(--home-border-strong)] transition-colors hover:bg-home-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
-          href={secondaryCta.href}
-        >
-          {secondaryCta.label}
-        </a>
-      )
-    }
+    >
+      {primaryCta.label}
+    </a>
+    {secondaryCta && (
+      <a
+        class="text-home-text hover:bg-home-surface-raised inline-flex min-h-[44px] items-center justify-center rounded-[8px] px-5 py-2.5 font-sans text-[0.9375rem] font-[580] no-underline shadow-[inset_0_0_0_1px_var(--home-border-strong)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
+        href={secondaryCta.href}
+      >
+        {secondaryCta.label}
+      </a>
+    )}
   </div>
-  {installCommand && <InstallCommand command={installCommand} location="plugin-hero" align="start" />}
+  {installCommand && (
+    <InstallCommand command={installCommand} location="plugin-hero" align="start" />
+  )}
 </header>
 
 <style>

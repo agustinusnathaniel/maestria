@@ -3,7 +3,7 @@
 ## Start Here
 
 ```bash
-# Prerequisites: Node 26.15+, pnpm 12.29+
+# Prerequisites: Node 26.15+, pnpm 12.31+
 vp install
 vp check
 ```

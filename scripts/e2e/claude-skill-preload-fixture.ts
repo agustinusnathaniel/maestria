@@ -151,8 +151,8 @@ const decodeRequestBody = (body: Buffer, contentEncoding: string): Buffer => {
       } else {
         decoded = inflateSync(decoded);
       }
-    } catch {
-      throw new Error('request-decompression-failed');
+    } catch (error) {
+      throw new Error('request-decompression-failed', { cause: error });
     }
   }
   return decoded;
@@ -163,8 +163,8 @@ const parseRequest = (body: Buffer, contentEncoding: string): Record<string, unk
   let parsed: unknown;
   try {
     parsed = JSON.parse(decoded.toString('utf-8'));
-  } catch {
-    throw new Error('request-json-invalid');
+  } catch (error) {
+    throw new Error('request-json-invalid', { cause: error });
   }
   if (!isRecord(parsed)) {
     throw new Error('request-json-invalid');

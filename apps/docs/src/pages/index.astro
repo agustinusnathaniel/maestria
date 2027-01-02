@@ -51,7 +51,10 @@ const principles = [
   <div class="home not-content">
     <div class="intro">
       <section class="hero" aria-labelledby="home-title">
-        <h1 id="home-title">One workflow for your <br />coding agents.</h1>
+        <h1 id="home-title">
+          One workflow for your <br />
+          coding agents.
+        </h1>
         <p>
           maestria adapts to the task. Small edits stay simple. <br />
           New features get a plan, tests and an independent review.
@@ -59,15 +62,25 @@ const principles = [
         <div class="hero-actions">
           <a class="btn" href="/cli/getting-started/">
             Get started
-            <svg width="17" height="17" {...markAttrs}><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            <svg width="17" height="17" {...markAttrs}>
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
           </a>
-          <InstallCommand command={INSTALL_CMD} location="home-hero" align="start" caption={false} />
+          <InstallCommand
+            command={INSTALL_CMD}
+            location="home-hero"
+            align="start"
+            caption={false}
+          />
         </div>
       </section>
       <Workflow />
       <nav class="hosts" aria-label="Featured setup guides">
         {featuredHosts.map((host) => (
-          <a href={host.href}><HostMark host={host.id} />{host.name}</a>
+          <a href={host.href}>
+            <HostMark host={host.id} />
+            {host.name}
+          </a>
         ))}
       </nav>
     </div>
@@ -109,9 +122,16 @@ const principles = [
                   aria-labelledby={`host-tab-${target.id}`}
                   hidden={index !== 0}
                 >
-                  <InstallCommand command={`npx maestria install ${target.id}`} location="home-picker" align="start" caption={false} />
+                  <InstallCommand
+                    command={`npx maestria install ${target.id}`}
+                    location="home-picker"
+                    align="start"
+                    caption={false}
+                  />
                   <p class="host-via">Installs {target.via}.</p>
-                  <a class="text-link" href={target.href}>{target.name} setup guide</a>
+                  <a class="text-link" href={target.href}>
+                    {target.name} setup guide
+                  </a>
                 </div>
               ))}
             </div>
@@ -136,7 +156,9 @@ const principles = [
       <section class="home-section method" aria-labelledby="method-title">
         <h2 id="method-title" class="statement">
           The agent that writes the code shouldn’t be the one that approves it.
-          <a class="text-link" href="/core/how-it-works/">How it works</a>
+          <a class="text-link" href="/core/how-it-works/">
+            How it works
+          </a>
         </h2>
         <div class="principles">
           {principles.map((principle) => (
@@ -154,8 +176,8 @@ const principles = [
         <div class="section-head">
           <h2 id="kit-title">What guides your agent?</h2>
           <p>
-            Choose a mode or let your agent decide which skills to use. Each task follows the same safety rules.{' '}
-            <a href="/core/how-it-works/">See how it works</a>
+            Choose a mode or let your agent decide which skills to use. Each task follows the same
+            safety rules. <a href="/core/how-it-works/">See how it works</a>
           </p>
         </div>
         <ul class="roster" role="list">
@@ -685,14 +707,18 @@ const principles = [
         const selected = t === tab;
         t.setAttribute('aria-selected', String(selected));
         t.tabIndex = selected ? 0 : -1;
-        const panel = document.querySelector<HTMLElement>(`#${CSS.escape(t.getAttribute('aria-controls') ?? '')}`);
+        const panel = document.querySelector<HTMLElement>(
+          `#${CSS.escape(t.getAttribute('aria-controls') ?? '')}`,
+        );
         if (panel) {
           panel.hidden = !selected;
           panel.toggleAttribute('data-pointer', selected && pointer);
         }
       }
       if (window.umami !== undefined) {
-        window.umami.track(`${tablist.dataset.tabs ?? 'tab'}_select`, { value: tab.textContent?.trim() });
+        window.umami.track(`${tablist.dataset.tabs ?? 'tab'}_select`, {
+          value: tab.textContent?.trim(),
+        });
       }
     };
 
@@ -702,7 +728,9 @@ const principles = [
 
     tablist.addEventListener('keydown', (event) => {
       const index = tabs.indexOf(event.target as HTMLElement);
-      if (index === -1) {return;}
+      if (index === -1) {
+        return;
+      }
       const keys: Record<string, number> = {
         ArrowDown: index + 1,
         ArrowLeft: index - 1,
@@ -711,7 +739,9 @@ const principles = [
         End: tabs.length - 1,
         Home: 0,
       };
-      if (!(event.key in keys)) {return;}
+      if (!(event.key in keys)) {
+        return;
+      }
       event.preventDefault();
       const next = tabs[(keys[event.key] + tabs.length) % tabs.length];
       select(next);

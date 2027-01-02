@@ -27,27 +27,57 @@ const { command, location = 'plugin-hero', align = 'center', caption = true } = 
 
 <div
   class:list={[
-    'install-cmd mt-8 max-md:mt-6 flex flex-col gap-2.5 min-w-0',
+    'install-cmd mt-8 flex min-w-0 flex-col gap-2.5 max-md:mt-6',
     align === 'center' ? 'items-center' : 'items-start',
   ]}
   data-install-location={location}
 >
-  <div class="install-chip inline-flex items-stretch rounded-[8px] bg-home-surface border border-home-border overflow-hidden max-w-full">
-    <span class="flex items-center pl-4 pr-2 font-mono text-sm text-home-accent select-none" aria-hidden="true">$</span>
-    <code class="flex items-center py-2.5 font-mono text-[0.8125rem] text-home-text whitespace-normal text-left">{command}</code>
+  <div class="install-chip bg-home-surface border-home-border inline-flex max-w-full items-stretch overflow-hidden rounded-[8px] border">
+    <span
+      class="text-home-accent flex items-center pr-2 pl-4 font-mono text-sm select-none"
+      aria-hidden="true"
+    >
+      $
+    </span>
+    <code class="text-home-text flex items-center py-2.5 text-left font-mono text-[0.8125rem] whitespace-normal">
+      {command}
+    </code>
     <button
       type="button"
-      class="copy-btn inline-flex cursor-pointer items-center justify-center self-stretch shrink-0 w-10 ml-1 mr-0.5 rounded-[4px] bg-transparent border-0 text-home-text-muted hover:text-home-text hover:bg-home-surface-raised focus:text-home-text focus:bg-home-surface-raised transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
+      class="copy-btn text-home-text-muted hover:text-home-text hover:bg-home-surface-raised focus:text-home-text focus:bg-home-surface-raised mr-0.5 ml-1 inline-flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-[4px] border-0 bg-transparent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-focus)]"
       aria-label="Copy install command"
       data-install-cmd={command}
     >
-      <svg class="icon-copy w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-      <svg class="icon-check w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      <svg
+        class="icon-copy h-[15px] w-[15px]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+      <svg
+        class="icon-check h-[15px] w-[15px]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
     </button>
   </div>
   <span class="copy-live sr-only" aria-live="polite"></span>
   {caption && (
-    <p class="font-sans text-[0.8125rem] text-home-text-muted m-0">
+    <p class="text-home-text-muted m-0 font-sans text-[0.8125rem]">
       Works with npm, pnpm, yarn, bun, or deno.
     </p>
   )}
@@ -74,7 +104,9 @@ const { command, location = 'plugin-hero', align = 'center', caption = true } = 
   for (const root of document.querySelectorAll<HTMLElement>('.install-cmd')) {
     const btn = root.querySelector<HTMLButtonElement>('.copy-btn');
     const live = root.querySelector<HTMLElement>('.copy-live');
-    if (!btn) {continue;}
+    if (!btn) {
+      continue;
+    }
 
     let revertTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -84,11 +116,15 @@ const { command, location = 'plugin-hero', align = 'center', caption = true } = 
 
       const announce = () => {
         btn.classList.add('copied');
-        if (live) {live.textContent = 'Copied';}
+        if (live) {
+          live.textContent = 'Copied';
+        }
         window.clearTimeout(revertTimer);
         revertTimer = setTimeout(() => {
           btn.classList.remove('copied');
-          if (live) {live.textContent = '';}
+          if (live) {
+            live.textContent = '';
+          }
         }, 1600);
 
         if (window.umami !== undefined) {

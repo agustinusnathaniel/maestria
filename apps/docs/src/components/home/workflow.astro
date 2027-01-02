@@ -4,6 +4,7 @@ import { laneGroups, routes } from '@/data/routes.js';
 
 const lanes = new Map(laneGroups.flatMap((group) => group.lanes).map((lane) => [lane.id, lane]));
 ---
+
 <section class="workflow" id="pipeline" aria-label="Example workflows">
   <div class="route-tabs" role="tablist" aria-label="Example tasks" data-tabs="route">
     {routes.map((route, index) => (
@@ -32,18 +33,25 @@ const lanes = new Map(laneGroups.flatMap((group) => group.lanes).map((lane) => [
     >
       <div class="prompt">
         <svg width="19" height="19" {...markAttrs} set:html={marks.opencode} />
-        <code>{route.mode && <strong>{route.mode} </strong>}{route.task}</code>
+        <code>
+          {route.mode && <strong>{route.mode} </strong>}
+          {route.task}
+        </code>
         <small>{route.steps.length} steps</small>
       </div>
       <ol>
         {route.steps.map((step) => {
           const lane = lanes.get(step.lane);
-          return lane && (
-            <li title={step.artifact}>
-              <span><svg width="21" height="21" {...markAttrs} set:html={marks[lane.mark]} /></span>
-              {lane.name}
-              <span class="sr-only"> ({step.artifact})</span>
-            </li>
+          return (
+            lane && (
+              <li title={step.artifact}>
+                <span>
+                  <svg width="21" height="21" {...markAttrs} set:html={marks[lane.mark]} />
+                </span>
+                {lane.name}
+                <span class="sr-only"> ({step.artifact})</span>
+              </li>
+            )
           );
         })}
       </ol>
