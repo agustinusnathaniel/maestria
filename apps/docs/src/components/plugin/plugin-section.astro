@@ -12,8 +12,14 @@ interface Props {
 const { title, id } = Astro.props;
 ---
 
-<section class:list={['home-section', Astro.props.class]} aria-labelledby={id ? `${id}-title` : undefined} id={id}>
-  <h2 id={id ? `${id}-title` : undefined} class="plugin-title">{title}</h2>
+<section
+  class:list={['home-section', Astro.props.class]}
+  aria-labelledby={id ? `${id}-title` : undefined}
+  id={id}
+>
+  <h2 id={id ? `${id}-title` : undefined} class="plugin-title">
+    {title}
+  </h2>
   <slot />
 </section>
 

@@ -4,7 +4,7 @@ import type { PackageManagersProps } from 'starlight-package-managers';
 
 const SUPPORTED_TYPES = new Set(['add', 'create', 'dlx', 'exec', 'install', 'remove', 'run']);
 
-type Props = PackageManagersProps
+type Props = PackageManagersProps;
 
 const { type = 'add', ...packageManagerProps } = Astro.props;
 

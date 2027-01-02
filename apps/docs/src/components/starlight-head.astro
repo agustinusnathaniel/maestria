@@ -1,13 +1,18 @@
 ---
-import StarlightHead from '@astrojs/starlight/components/Head.astro'
-import alanSansLatinUrl from '@fontsource-variable/alan-sans/files/alan-sans-latin-wght-normal.woff2?url'
-import jetbrainsMonoLatinUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
-import snProLatinUrl from '@fontsource-variable/sn-pro/files/sn-pro-latin-wght-normal.woff2?url'
+import StarlightHead from '@astrojs/starlight/components/Head.astro';
+import alanSansLatinUrl from '@fontsource-variable/alan-sans/files/alan-sans-latin-wght-normal.woff2?url';
+import jetbrainsMonoLatinUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import snProLatinUrl from '@fontsource-variable/sn-pro/files/sn-pro-latin-wght-normal.woff2?url';
 
 import Analytics from '@/components/analytics.astro';
 import Tracking from '@/components/tracking.astro';
 import { markdownTwinPath } from '@/lib/agent-delivery';
-import { organizationSchema, SITE_URL, softwareApplicationSchema, websiteSchema } from '@/lib/site-schema';
+import {
+  organizationSchema,
+  SITE_URL,
+  softwareApplicationSchema,
+  websiteSchema,
+} from '@/lib/site-schema';
 
 // Preload the latin variable fonts used on first paint of every page. Hashed
 // asset URLs only exist at build time, so this lives in the Head override
@@ -32,11 +37,15 @@ const schemas = [organizationSchema(), softwareApplicationSchema(), websiteSchem
  */
 const markdownAlternateHref = (pathname: string): string | undefined => {
   const clean = pathname.split('?')[0]?.split('#')[0] ?? '/';
-  if (clean.endsWith('.md') || clean.endsWith('.txt')) {return undefined;}
+  if (clean.endsWith('.md') || clean.endsWith('.txt')) {
+    return undefined;
+  }
   const twin = markdownTwinPath(clean);
   const normalized =
-    clean.length > 1 ? (clean.replace(/\/+$/u, '').replace(/\.html$/u, '') || '/') : '/';
-  if (twin === normalized) {return undefined;}
+    clean.length > 1 ? clean.replace(/\/+$/u, '').replace(/\.html$/u, '') || '/' : '/';
+  if (twin === normalized) {
+    return undefined;
+  }
   return new URL(twin, Astro.site ?? new URL(SITE_URL)).href;
 };
 
